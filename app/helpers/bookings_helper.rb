@@ -12,4 +12,9 @@ module BookingsHelper
     date = l(booking.collect_date, format: :with_day, locale: :fr)
     booking.done ? "Retiré le #{date}" : "Retrait le #{date}"
   end
+
+  # Opens Google Maps on the address (no API key needed)
+  def directions_url(address)
+    "https://www.google.com/maps/search/?api=1&query=#{CGI.escape(address)}"
+  end
 end

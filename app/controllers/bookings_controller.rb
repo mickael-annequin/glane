@@ -9,6 +9,11 @@ class BookingsController < ApplicationController
     @past_bookings = bookings.where(done: true)
   end
 
+  def show
+    # Only look in my own bookings: someone else's booking gives a 404
+    @booking = current_user.bookings.find(params[:id])
+  end
+
   def new
     @booking = Booking.new
   end
