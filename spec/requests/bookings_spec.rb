@@ -131,4 +131,39 @@ RSpec.describe "Bookings", type: :request do
       end
     end
   end
+
+  describe "GET /bookings/:id" do
+    let(:booking) { Booking.create!(quantity: 3, collect_date: Date.current + 1, message: "Vers 11h", user: user, post: apples) }
+
+    it "redirects to the login page when signed out" do
+      get booking_path(booking)
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "displays my booking" do
+        get booking_path(booking)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Ma réservation", "Pommes", "3 kg réservés")
+      end
+
+      it "shows the donor contact to collect the food" do
+        get booking_path(booking)
+        expect(response.body).to include("3 chemin du Moulin", "tel:0400000005")
+      end
+
+      it "shows my message" do
+        get booking_path(booking)
+        expect(response.body).to include("Vers 11h")
+      end
+
+      it "does not show the booking of another user" do
+        other_booking = Booking.create!(quantity: 2, collect_date: Date.current + 1, user: donor, post: apples)
+        get booking_path(other_booking)
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
 end
