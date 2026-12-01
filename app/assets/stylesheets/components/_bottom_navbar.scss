@@ -1,0 +1,37 @@
+// Bottom navbar (fixed at the bottom of the screen)
+.bottom-navbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  display: flex;
+  justify-content: space-around;
+  background: white;
+  border-top: 1px solid rgba($olive, 0.15);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+
+.bottom-navbar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: $olive;
+  font-size: 11px;
+  text-decoration: none;
+
+  i {
+    font-size: 20px;
+  }
+
+  &.active,
+  &:hover {
+    color: $violet;
+  }
+}
+
+// Leave space so the bottom navbar never hides the page content
+body {
+  padding-bottom: 80px;
+}
