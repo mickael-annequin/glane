@@ -154,6 +154,11 @@ RSpec.describe "Bookings", type: :request do
         expect(response.body).to include("3 chemin du Moulin", "tel:0400000005")
       end
 
+      it "keeps the Réservations tab highlighted in the bottom navbar" do
+        get booking_path(booking)
+        expect(response.body).to include('class="bottom-navbar-item active" href="/bookings"')
+      end
+
       it "shows my message" do
         get booking_path(booking)
         expect(response.body).to include("Vers 11h")
@@ -163,6 +168,104 @@ RSpec.describe "Bookings", type: :request do
         other_booking = Booking.create!(quantity: 2, collect_date: Date.current + 1, user: donor, post: apples)
         get booking_path(other_booking)
         expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
+
+  describe "editing a booking" do
+    let(:booking) { Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples) }
+
+    it "redirects to the login page when signed out" do
+      get edit_booking_path(booking)
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "displays the form with my booking" do
+        get edit_booking_path(booking)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Modifier ma réservation", "Enregistrer les modifications")
+      end
+
+      it "updates the quantity and the collect date" do
+        patch booking_path(booking), params: { booking: { quantity: 5, collect_date: Date.current + 2 } }
+        expect(booking.reload.quantity).to eq(5)
+        expect(booking.collect_date).to eq(Date.current + 2)
+      end
+
+      it "redirects to the booking with a success message" do
+        patch booking_path(booking), params: { booking: { quantity: 5 } }
+        expect(response).to redirect_to(booking_path(booking))
+        expect(flash[:notice]).to eq("Votre réservation a bien été modifiée.")
+      end
+
+      it "displays the form again with the error" do
+        patch booking_path(booking), params: { booking: { quantity: 99 } }
+        expect(response).to have_http_status(422)
+        expect(booking.reload.quantity).to eq(3)
+      end
+
+      it "does not change the booking of another user" do
+        other_booking = Booking.create!(quantity: 2, collect_date: Date.current + 1, user: donor, post: apples)
+        patch booking_path(other_booking), params: { booking: { quantity: 5 } }
+        expect(response).to have_http_status(:not_found)
+        expect(other_booking.reload.quantity).to eq(2)
+      end
+
+      it "does not change a booking already collected" do
+        booking.update!(done: true)
+        patch booking_path(booking), params: { booking: { quantity: 5 } }
+        expect(response).to redirect_to(booking_path(booking))
+        expect(booking.reload.quantity).to eq(3)
+      end
+    end
+  end
+
+  describe "cancelling a booking" do
+    let!(:booking) { Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples) }
+
+    it "does not cancel when signed out" do
+      expect { delete booking_path(booking) }.not_to change(Booking, :count)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "shows the edit and cancel links on the booking page" do
+        get booking_path(booking)
+        expect(response.body).to include("Modifier la réservation", "Annuler la réservation")
+      end
+
+      it "deletes my booking" do
+        expect { delete booking_path(booking) }.to change(Booking, :count).by(-1)
+      end
+
+      it "redirects to my bookings with a success message" do
+        delete booking_path(booking)
+        expect(response).to redirect_to(bookings_path)
+        expect(flash[:notice]).to eq("Votre réservation a bien été annulée.")
+      end
+
+      it "makes the quantity available again on the post" do
+        expect { delete booking_path(booking) }.to change { apples.available_quantity }.from(9).to(12)
+      end
+
+      it "does not cancel the booking of another user" do
+        other_booking = Booking.create!(quantity: 2, collect_date: Date.current + 1, user: donor, post: apples)
+        expect { delete booking_path(other_booking) }.not_to change(Booking, :count)
+      end
+
+      it "does not cancel a booking already collected" do
+        booking.update!(done: true)
+        expect { delete booking_path(booking) }.not_to change(Booking, :count)
+      end
+
+      it "hides the edit and cancel links on a booking already collected" do
+        booking.update!(done: true)
+        get booking_path(booking)
+        expect(response.body).not_to include("Annuler la réservation")
       end
     end
   end

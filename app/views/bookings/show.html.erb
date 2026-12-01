@@ -59,6 +59,15 @@
           <i class="fa-solid fa-diamond-turn-right"></i> Itinéraire
         <% end %>
       </div>
+
+      <% unless @booking.done %>
+        <%= link_to "Modifier la réservation", edit_booking_path(@booking), class: "btn booking-show-btn w-100 mb-3" %>
+        <div class="text-center">
+          <%= link_to "Annuler la réservation", booking_path(@booking),
+                      class: "booking-show-cancel",
+                      data: { turbo_method: :delete, turbo_confirm: "Voulez-vous vraiment annuler cette réservation ?" } %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>

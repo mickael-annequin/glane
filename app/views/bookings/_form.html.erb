@@ -1,8 +1,16 @@
 <%# The "post-form" class and the "posts/field_error" partial are shared with the post form %>
-<%= simple_form_for [post, booking], html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
+<%# On edit, the booking's own quantity is available again %>
+<% maximum = post.available_quantity + booking.quantity_in_database.to_i %>
+<%= simple_form_for (booking.persisted? ? booking : [post, booking]), html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
   <div class="mb-3">
-    <%= f.input :quantity, label: "Quantité (#{post.unit})", input_html: { min: 1, max: post.available_quantity, step: 1 } %>
-    <div class="form-text">sur <%= available_label(post) %></div>
+    <%= f.input :quantity, label: "Quantité (#{post.unit})", input_html: { min: 1, max: maximum, step: 1 } %>
+    <div class="form-text">
+      <% if booking.persisted? %>
+        jusqu'à <%= maximum %> <%= post.unit %> (votre réservation comprise)
+      <% else %>
+        sur <%= available_label(post) %>
+      <% end %>
+    </div>
     <%= render "posts/field_error", post: booking, attribute: :quantity %>
   </div>
 
@@ -17,5 +25,5 @@
                 placeholder: "Ex. : je passerai vers 11h", input_html: { rows: 2 } %>
   </div>
 
-  <%= f.button :submit, "Confirmer la réservation", class: "btn-primary btn-lg w-100" %>
+  <%= f.button :submit, booking.persisted? ? "Enregistrer les modifications" : "Confirmer la réservation", class: "btn-primary w-100" %>
 <% end %>

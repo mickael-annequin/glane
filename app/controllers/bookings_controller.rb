@@ -2,6 +2,9 @@ class BookingsController < ApplicationController
   # Only the form needs a post: the list of my bookings has no post in its URL
   before_action :set_post, only: [:new, :create]
   before_action :check_post_can_be_booked, only: [:new, :create]
+  # Only look in my own bookings: someone else's booking gives a 404
+  before_action :set_booking, only: [:show, :edit, :update, :destroy]
+  before_action :check_booking_can_change, only: [:edit, :update, :destroy]
 
   def index
     bookings = current_user.bookings.includes(post: :user).order(:collect_date)
@@ -10,8 +13,6 @@ class BookingsController < ApplicationController
   end
 
   def show
-    # Only look in my own bookings: someone else's booking gives a 404
-    @booking = current_user.bookings.find(params[:id])
   end
 
   def new
@@ -29,10 +30,35 @@ class BookingsController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @booking.update(booking_params)
+      redirect_to booking_path(@booking), notice: "Votre réservation a bien été modifiée."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @booking.destroy
+    redirect_to bookings_path, notice: "Votre réservation a bien été annulée.", status: :see_other
+  end
+
   private
 
   def set_post
     @post = Post.find(params[:post_id])
+  end
+
+  def set_booking
+    @booking = current_user.bookings.find(params[:id])
+  end
+
+  # A booking already collected can't be changed or cancelled
+  def check_booking_can_change
+    redirect_to booking_path(@booking), alert: "Cette réservation est déjà retirée." if @booking.done
   end
 
   def check_post_can_be_booked
