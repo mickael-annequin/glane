@@ -5,6 +5,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   has_many :posts
+  has_many :bookings
 
   validates :name, :address, :phone, presence: true
 end

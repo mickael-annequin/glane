@@ -1,0 +1,21 @@
+<%# The "post-form" class and the "posts/field_error" partial are shared with the post form %>
+<%= simple_form_for [post, booking], html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
+  <div class="mb-3">
+    <%= f.input :quantity, label: "Quantité (#{post.unit})", input_html: { min: 1, max: post.available_quantity, step: 1 } %>
+    <div class="form-text">sur <%= available_label(post) %></div>
+    <%= render "posts/field_error", post: booking, attribute: :quantity %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.input :collect_date, as: :string, label: "Date de retrait",
+                input_html: { type: "date", min: Date.current, max: post.limit_date } %>
+    <%= render "posts/field_error", post: booking, attribute: :collect_date %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.input :message, as: :text, label: "Message (facultatif)",
+                placeholder: "Ex. : je passerai vers 11h", input_html: { rows: 2 } %>
+  </div>
+
+  <%= f.button :submit, "Confirmer la réservation", class: "btn-primary btn-lg w-100" %>
+<% end %>
