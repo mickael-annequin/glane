@@ -1,0 +1,54 @@
+// Post page, as in the Figma prototype
+.post-show {
+  .btn-primary {
+    @include button-variant($violet, $violet);
+    border-radius: 12px;
+  }
+
+  .card {
+    background-color: $white;
+    border-radius: 16px;
+  }
+
+  .post-show-visual {
+    height: 150px;
+    border-radius: 16px;
+    color: $sage;
+    background-color: rgba($sage, 0.15);
+  }
+
+  .post-show-category {
+    color: $olive;
+  }
+
+  .badge {
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .post-show-quantity {
+    color: $violet;
+    background-color: rgba($mauve, 0.15);
+  }
+
+  .post-show-date {
+    color: $olive;
+    background-color: rgba($sage, 0.15);
+  }
+
+  .post-show-initials {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: $violet;
+    background-color: rgba($mauve, 0.15);
+  }
+
+  // The booking button stays visible at the bottom of the screen
+  .post-show-action {
+    position: sticky;
+    bottom: 0;
+    background-color: $white;
+  }
+}
