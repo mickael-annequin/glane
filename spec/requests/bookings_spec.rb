@@ -90,4 +90,45 @@ RSpec.describe "Bookings", type: :request do
       expect { create_booking }.not_to change(Booking, :count)
     end
   end
+
+  describe "GET /bookings" do
+    it "redirects to the login page when signed out" do
+      get bookings_path
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "displays the page" do
+        get bookings_path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Mes réservations")
+      end
+
+      it "lists my bookings" do
+        Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples)
+        get bookings_path
+        expect(response.body).to include("Pommes · 3 kg")
+      end
+
+      it "shows the donor and the collect date on the card" do
+        Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples)
+        get bookings_path
+        date = I18n.l(Date.current + 1, format: :with_day, locale: :fr)
+        expect(response.body).to include("Les Jardins", "Retrait le #{date}")
+      end
+
+      it "does not list the bookings of other users" do
+        Booking.create!(quantity: 2, collect_date: Date.current + 1, user: donor, post: apples)
+        get bookings_path
+        expect(response.body).not_to include("Pommes · 2 kg")
+      end
+
+      it "shows a message when I have no booking" do
+        get bookings_path
+        expect(response.body).to include("Pas encore de réservation")
+      end
+    end
+  end
 end
