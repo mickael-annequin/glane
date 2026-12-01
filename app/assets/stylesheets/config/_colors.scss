@@ -14,3 +14,6 @@ $mauve: #A47DAB;
 $violet: #692475;
 $sage: #82AB7D;
 $olive: #6A6B4E;
+
+// Very light purple used as the page background
+$light-mauve: mix($mauve, white, 8%);

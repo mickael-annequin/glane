@@ -1,12 +1,27 @@
-.navbar-lewagon {
-  justify-content: space-between;
+// Top navbar
+.navbar-glane {
   background: white;
+  border-bottom: 1px solid rgba($olive, 0.15);
 }
 
-.navbar-lewagon .navbar-collapse {
-  flex-grow: 0;
+.navbar-glane-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: $violet;
+  color: white;
+  font-size: 16px;
 }
 
-.navbar-lewagon .navbar-brand img {
-  width: 40px;
+.navbar-glane-name {
+  color: $violet;
+  font-weight: 700;
+}
+
+.navbar-glane-menu {
+  color: $violet;
+  font-size: 28px;
 }
