@@ -38,4 +38,23 @@ RSpec.describe Post, type: :model do
     post.limit_date = Date.yesterday
     expect(post).to be_valid
   end
+
+  describe "#available_quantity" do
+    before { post.save! }
+
+    it "is the total quantity without any booking" do
+      expect(post.available_quantity).to eq(12)
+    end
+
+    it "removes the quantity of every booking" do
+      post.bookings.create!(user: user, quantity: 5)
+      post.bookings.create!(user: user, quantity: 3, done: true)
+      expect(post.available_quantity).to eq(4)
+    end
+
+    it "is zero when everything is booked" do
+      post.bookings.create!(user: user, quantity: 12)
+      expect(post.available_quantity).to eq(0)
+    end
+  end
 end
