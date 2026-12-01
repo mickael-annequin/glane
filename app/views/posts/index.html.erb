@@ -4,18 +4,6 @@
   <h1 class="h3 fw-bold mb-3">Les annonces</h1>
 
   <div class="row g-3">
-    <% @posts.each do |post| %>
-      <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-          <div class="card-body text-break">
-            <p class="small text-muted mb-1"><%= post.category %></p>
-            <h2 class="h5 fw-bold"><%= post.name %></h2>
-            <p class="mb-1"><%= available_label(post) %></p>
-            <p>Avant le <%= l(post.limit_date, format: :short, locale: :fr) %></p>
-            <%= link_to "Voir l'annonce", post_path(post), class: "stretched-link" %>
-          </div>
-        </div>
-      </div>
-    <% end %>
+    <%= render partial: "posts/card", collection: @posts, as: :post %>
   </div>
 </div>
