@@ -33,7 +33,7 @@ RSpec.describe User, type: :model do
     user.save!
     giver = build_user(email: "giver@example.com")
     giver.save!
-    post = Post.create!(name: "Pommes", category: "Fruits et légumes", quantity: 12, unit: "kg", limit_date: Date.current, user: giver)
+    post = Post.create!(name: "Pommes", category: "🍇 Fruits et légumes", quantity: 12, unit: "kg", limit_date: Date.current, user: giver)
     booking = Booking.create!(quantity: 3, collect_date: Date.current, user: user, post: post)
     expect(user.bookings).to eq([booking])
   end

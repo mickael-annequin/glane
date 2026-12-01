@@ -4,7 +4,7 @@ RSpec.describe Booking, type: :model do
   let(:donor) { User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin", phone: "0400000005") }
   let(:user) { User.create!(email: "test@example.com", password: "password", name: "L'Escale", address: "45 avenue Berthelot", phone: "0400000002") }
   let(:post) do
-    Post.create!(name: "Pommes", category: "Fruits et légumes", quantity: 12, unit: "kg",
+    Post.create!(name: "Pommes", category: "🍇 Fruits et légumes", quantity: 12, unit: "kg",
                  limit_date: Date.current + 5, user: donor)
   end
   let(:booking) { Booking.new(quantity: 6, collect_date: Date.current + 1, user: user, post: post) }

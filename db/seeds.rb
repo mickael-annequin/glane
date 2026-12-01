@@ -57,61 +57,61 @@ farm = User.create!(
 puts "Creating posts..."
 carrots = Post.create!(
   name: "Carottes", detail: "Carottes de saison, non lavées",
-  category: "Fruits et légumes", quantity: 40, unit: "kg",
+  category: "🍇 Fruits et légumes", quantity: 40, unit: "kg",
   limit_date: Date.today + 10, other: "Prévoir des cagettes", user: farm
 )
 
 Post.create!(
   name: "Pommes", detail: "Pommes de petit calibre, variété Gala",
-  category: "Fruits et légumes", quantity: 25, unit: "kg",
+  category: "🍇 Fruits et légumes", quantity: 25, unit: "kg",
   limit_date: Date.today + 14, other: "Prévoir des cagettes", user: farm
 )
 
 Post.create!(
   name: "Courges", detail: "Butternuts et potimarrons",
-  category: "Fruits et légumes", quantity: 30, unit: "unités",
+  category: "🍇 Fruits et légumes", quantity: 30, unit: "unités",
   limit_date: Date.today + 30, other: "Accès en voiture possible", user: farm
 )
 
 yogurts = Post.create!(
   name: "Yaourts nature", detail: "Yaourts de 125 g",
-  category: "Produits laitiers", quantity: 120, unit: "unités",
+  category: "🧀 Produits laitiers", quantity: 120, unit: "unités",
   limit_date: Date.today + 5, other: "Prévoir une glacière", user: food_bank
 )
 
 Post.create!(
   name: "Emmental râpé", detail: "Sachets de 200 g",
-  category: "Produits laitiers", quantity: 35, unit: "unités",
+  category: "🧀 Produits laitiers", quantity: 35, unit: "unités",
   limit_date: Date.today + 12, other: "Prévoir une glacière", user: grocery
 )
 
 Post.create!(
   name: "Cuisses de poulet", detail: "Surgelées, en sachets de 1 kg",
-  category: "Viandes et poissons", quantity: 15, unit: "kg",
+  category: "🥩 Viandes et poissons", quantity: 15, unit: "kg",
   limit_date: Date.today + 60, other: "Transport surgelé obligatoire", user: food_bank
 )
 
 pasta = Post.create!(
   name: "Pâtes", detail: "Paquets de 500 g",
-  category: "Épicerie", quantity: 80, unit: "unités",
+  category: "🥣 Épicerie", quantity: 80, unit: "unités",
   limit_date: Date.today + 180, other: "Se présenter à l'accueil", user: grocery
 )
 
 rice = Post.create!(
   name: "Riz long", detail: "Sacs de 5 kg",
-  category: "Épicerie", quantity: 50, unit: "kg",
+  category: "🥣 Épicerie", quantity: 50, unit: "kg",
   limit_date: Date.today + 200, other: "Se présenter à l'accueil", user: shelter
 )
 
 bread = Post.create!(
   name: "Pains de campagne", detail: "Pains de la veille",
-  category: "Boulangerie", quantity: 20, unit: "unités",
+  category: "🥖 Boulangerie", quantity: 20, unit: "unités",
   limit_date: Date.today + 2, other: "Prévoir des sacs", user: restaurant
 )
 
 Post.create!(
   name: "Lasagnes aux légumes", detail: "Barquettes individuelles",
-  category: "Plats préparés", quantity: 18, unit: "unités",
+  category: "🍕 Plats préparés", quantity: 18, unit: "unités",
   limit_date: Date.today + 2, other: "Contient du gluten et du lait", user: restaurant
 )
 

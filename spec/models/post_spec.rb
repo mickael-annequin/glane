@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Post, type: :model do
   let(:user) { User.create!(email: "test@example.com", password: "password", name: "Le Panier Partagé", address: "12 rue de la République, Lyon", phone: "0400000001") }
   let(:post) do
-    Post.new(name: "Pommes", category: "Fruits et légumes", quantity: 12,
+    Post.new(name: "Pommes", category: "🍇 Fruits et légumes", quantity: 12,
              unit: "kg", limit_date: Date.current, user: user)
   end
 

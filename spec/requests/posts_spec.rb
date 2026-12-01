@@ -5,7 +5,7 @@ RSpec.describe "Posts", type: :request do
 
   let(:user) { User.create!(email: "test@example.com", password: "password", name: "Le Panier Partagé", address: "12 rue de la République, Lyon", phone: "0400000001") }
   let(:valid_params) do
-    { name: "Pommes", category: "Fruits et légumes", quantity: 12, unit: "kg", limit_date: Date.current }
+    { name: "Pommes", category: "🍇 Fruits et légumes", quantity: 12, unit: "kg", limit_date: Date.current }
   end
 
   context "when signed out" do
@@ -66,7 +66,7 @@ RSpec.describe "Posts", type: :request do
 
       it "displays the post with a link to its page" do
         get posts_path
-        expect(response.body).to include("Pommes", "Fruits et légumes", "12 kg disponibles", post_path(apples))
+        expect(response.body).to include("Pommes", "🍇 Fruits et légumes", "12 kg disponibles", post_path(apples))
         expect(response.body).to include("Avant le #{I18n.l(apples.limit_date, format: :short, locale: :fr)}")
       end
 
@@ -80,6 +80,26 @@ RSpec.describe "Posts", type: :request do
         apples.bookings.create!(user: user, quantity: 12, collect_date: Date.current)
         get posts_path
         expect(response.body).not_to include("Pommes")
+      end
+
+      context "with the category filter" do
+        let!(:bread) { Post.create!(valid_params.merge(name: "Baguettes", category: "🥖 Boulangerie", user: user)) }
+
+        it "displays every category with Tout" do
+          get posts_path
+          expect(response.body).to include("Pommes", "Baguettes")
+        end
+
+        it "only displays the posts of the selected category" do
+          get posts_path(category: "🥖 Boulangerie")
+          expect(response.body).to include("Baguettes")
+          expect(response.body).not_to include("Pommes")
+        end
+
+        it "displays every post when the category is unknown" do
+          get posts_path(category: "Jouets")
+          expect(response.body).to include("Pommes", "Baguettes")
+        end
       end
     end
   end
@@ -133,7 +153,7 @@ RSpec.describe "Posts", type: :request do
       User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin", phone: "0400000005")
     end
     let(:carrots) do
-      Post.create!(name: "Carottes", category: "Fruits et légumes", quantity: 40, unit: "kg",
+      Post.create!(name: "Carottes", category: "🍇 Fruits et légumes", quantity: 40, unit: "kg",
                    limit_date: Date.new(Date.current.year + 1, 12, 3), user: donor)
     end
 

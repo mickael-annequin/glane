@@ -1,6 +1,6 @@
 class Post < ApplicationRecord
-  CATEGORIES = ["Fruits et légumes", "Produits laitiers", "Viandes et poissons",
-                "Épicerie", "Boulangerie", "Plats préparés"]
+  CATEGORIES = ["🍇 Fruits et légumes", "🧀 Produits laitiers", "🥩 Viandes et poissons",
+                "🥣 Épicerie", "🥖 Boulangerie", "🍕 Plats préparés"]
   UNITS = ["unités", "kg"]
 
   belongs_to :user
