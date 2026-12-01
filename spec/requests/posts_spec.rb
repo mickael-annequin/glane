@@ -53,6 +53,37 @@ RSpec.describe "Posts", type: :request do
     end
   end
 
+  describe "GET /posts" do
+    let!(:apples) { Post.create!(valid_params.merge(user: user)) }
+
+    it "redirects to the login page when signed out" do
+      get posts_path
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "displays the post with a link to its page" do
+        get posts_path
+        expect(response.body).to include("Pommes", "Fruits et légumes", "12 kg disponibles", post_path(apples))
+        expect(response.body).to include("Avant le #{I18n.l(apples.limit_date, format: :short, locale: :fr)}")
+      end
+
+      it "hides an expired post" do
+        apples.update!(limit_date: Date.yesterday)
+        get posts_path
+        expect(response.body).not_to include("Pommes")
+      end
+
+      it "hides a fully booked post" do
+        apples.bookings.create!(user: user, quantity: 12)
+        get posts_path
+        expect(response.body).not_to include("Pommes")
+      end
+    end
+  end
+
   describe "GET /posts/:id" do
     let(:donor) do
       User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin", phone: "0400000005")

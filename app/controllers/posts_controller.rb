@@ -1,4 +1,8 @@
 class PostsController < ApplicationController
+  def index
+    @posts = Post.where(limit_date: Date.current..).select { |post| post.available_quantity.positive? }
+  end
+
   def show
     @post = Post.find(params[:id])
   end
