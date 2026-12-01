@@ -28,6 +28,16 @@ RSpec.describe User, type: :model do
     expect(build_user(phone: nil)).not_to be_valid
   end
 
+  it "has many bookings" do
+    user = build_user
+    user.save!
+    giver = build_user(email: "giver@example.com")
+    giver.save!
+    post = Post.create!(name: "Pommes", category: "🍇 Fruits et légumes", quantity: 12, unit: "kg", limit_date: Date.current, user: giver)
+    booking = Booking.create!(quantity: 3, collect_date: Date.current, user: user, post: post)
+    expect(user.bookings).to eq([booking])
+  end
+
   it "is valid without opening hours" do
     expect(build_user(opening: nil)).to be_valid
   end

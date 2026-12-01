@@ -1,0 +1,73 @@
+<% content_for :title, "Ma réservation - Glane" %>
+<% post = @booking.post %>
+<% donor = post.user %>
+
+<div class="booking-show container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <%= link_to bookings_path, class: "btn btn-light border rounded-circle", aria: { label: "Retour à mes réservations" } do %>
+          <i class="fa-solid fa-chevron-left"></i>
+        <% end %>
+        <h1 class="h6 fw-bold mb-0">Ma réservation</h1>
+      </div>
+
+      <span class="booking-card-badge mb-3">
+        <% if @booking.done %>
+          <i class="fa-solid fa-check"></i> Retirée
+        <% else %>
+          <i class="fa-solid fa-basket-shopping"></i> Retrait prévu
+        <% end %>
+      </span>
+
+      <div class="card booking-show-card mb-3">
+        <div class="card-body text-break">
+          <%= link_to post_path(post), class: "d-flex align-items-center gap-3 text-reset text-decoration-none" do %>
+            <div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
+              <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+            <div>
+              <p class="fw-bold mb-0"><%= post.name %></p>
+              <p class="small text-muted mb-0"><%= @booking.quantity %> <%= post.unit %> réservés · <%= donor.name %></p>
+            </div>
+          <% end %>
+
+          <hr>
+
+          <ul class="booking-show-infos list-unstyled mb-0">
+            <li>
+              <i class="fa-regular fa-calendar fa-fw"></i>
+              <%= l(@booking.collect_date, format: :long_with_day, locale: :fr).capitalize %>
+            </li>
+            <% if donor.opening.present? %>
+              <li><i class="fa-regular fa-clock fa-fw"></i> <%= donor.opening %></li>
+            <% end %>
+            <li><i class="fa-solid fa-location-dot fa-fw"></i> <%= donor.address %></li>
+            <li><i class="fa-solid fa-phone fa-fw"></i> <%= donor.phone %></li>
+            <% if @booking.message.present? %>
+              <li><i class="fa-regular fa-comment fa-fw"></i> « <%= @booking.message %> »</li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mb-3">
+        <%= link_to "tel:#{donor.phone.delete(" ")}", class: "btn booking-show-btn flex-fill" do %>
+          <i class="fa-solid fa-phone"></i> Appeler
+        <% end %>
+        <%= link_to directions_url(donor.address), target: "_blank", rel: "noopener", class: "btn booking-show-btn flex-fill" do %>
+          <i class="fa-solid fa-diamond-turn-right"></i> Itinéraire
+        <% end %>
+      </div>
+
+      <% unless @booking.done %>
+        <%= link_to "Modifier la réservation", edit_booking_path(@booking), class: "btn booking-show-btn w-100 mb-3" %>
+        <div class="text-center">
+          <%= link_to "Annuler la réservation", booking_path(@booking),
+                      class: "booking-show-cancel",
+                      data: { turbo_method: :delete, turbo_confirm: "Voulez-vous vraiment annuler cette réservation ?" } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

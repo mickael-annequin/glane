@@ -1,0 +1,36 @@
+<% if bookings.any? %>
+  <div class="row g-3">
+    <% bookings.each do |booking| %>
+      <% post = booking.post %>
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card booking-card h-100">
+          <div class="card-body d-flex align-items-center gap-3 text-break">
+            <div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
+              <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+            <div>
+              <p class="booking-card-category mb-0"><%= post.category %></p>
+              <h2 class="h6 fw-bold mb-1"><%= post.name %> · <%= booking.quantity %> <%= post.unit %></h2>
+              <p class="small text-muted mb-1">
+                <i class="fa-solid fa-location-dot"></i>
+                <%= post.user.name %> · <%= city(post.user.address) %>
+              </p>
+              <span class="booking-card-badge">
+                <i class="fa-regular fa-calendar"></i> <%= collect_label(booking) %>
+              </span>
+              <%= link_to "", booking_path(booking), class: "stretched-link", "aria-label": "Voir ma réservation #{post.name}" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <p class="small text-muted mt-3"><%= hint %></p>
+<% else %>
+  <div class="text-center py-5">
+    <div class="booking-card-icon mx-auto mb-3"><i class="fa-regular fa-calendar"></i></div>
+    <p class="fw-bold mb-1"><%= empty_message %></p>
+    <p class="small text-muted">Réservez un surplus parmi les annonces disponibles.</p>
+    <%= link_to "Voir les annonces", posts_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

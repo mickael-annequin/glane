@@ -1,0 +1,45 @@
+// Booking detail page, as in the Figma prototype
+.booking-show {
+  .booking-card-badge {
+    display: inline-block;
+  }
+
+  .booking-show-card {
+    background: white;
+    border: 1px solid rgba($olive, 0.15);
+    border-radius: 12px;
+  }
+
+  .booking-show-infos li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-size: 14px;
+
+    i {
+      color: $olive;
+    }
+  }
+
+  // White buttons "Appeler" and "Itinéraire"
+  .booking-show-btn {
+    background: white;
+    border: 1px solid rgba($olive, 0.15);
+    border-radius: 12px;
+    color: $violet;
+    font-weight: 600;
+
+    &:hover {
+      border-color: $mauve;
+    }
+  }
+
+  // Red link "Annuler la réservation"
+  .booking-show-cancel {
+    color: $danger;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
