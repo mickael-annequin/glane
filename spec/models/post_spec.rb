@@ -47,13 +47,13 @@ RSpec.describe Post, type: :model do
     end
 
     it "removes the quantity of every booking" do
-      post.bookings.create!(user: user, quantity: 5)
-      post.bookings.create!(user: user, quantity: 3, done: true)
+      post.bookings.create!(user: user, quantity: 5, collect_date: Date.current)
+      post.bookings.create!(user: user, quantity: 3, collect_date: Date.current, done: true)
       expect(post.available_quantity).to eq(4)
     end
 
     it "is zero when everything is booked" do
-      post.bookings.create!(user: user, quantity: 12)
+      post.bookings.create!(user: user, quantity: 12, collect_date: Date.current)
       expect(post.available_quantity).to eq(0)
     end
   end
