@@ -4,10 +4,14 @@
   <%= f.error_notification %>
 
   <div class="form-inputs">
+    <%= f.input :name, label: "Nom de la structure", required: true, autofocus: true %>
     <%= f.input :email,
                 required: true,
-                autofocus: true,
-                input_html: { autocomplete: "email" }%>
+                input_html: { autocomplete: "email" } %>
+    <%= f.input :address, label: "Adresse", required: true %>
+    <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
+    <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
+                input_html: { rows: 4, placeholder: "Ex : Lun–Ven 9h–18h, Sam 9h–12h" } %>
     <%= f.input :password,
                 required: true,
                 hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
