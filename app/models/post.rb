@@ -4,6 +4,7 @@ class Post < ApplicationRecord
   UNITS = ["unités", "kg"]
 
   belongs_to :user
+  has_many :bookings
 
   validates :name, presence: { message: "Indiquez le nom du produit." }
   validates :category, inclusion: { in: CATEGORIES, message: "Choisissez une catégorie." }
@@ -16,4 +17,9 @@ class Post < ApplicationRecord
   validates :limit_date, comparison: { greater_than_or_equal_to: ->(_post) { Date.current },
                                        message: "La date doit être aujourd'hui ou plus tard." },
                          allow_blank: true, on: :create
+
+  # What is left once all the bookings are removed from the total quantity
+  def available_quantity
+    quantity - bookings.sum(:quantity)
+  end
 end

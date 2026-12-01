@@ -52,4 +52,76 @@ RSpec.describe "Posts", type: :request do
       expect(response.body).to include("Indiquez le nom du produit.", "1 champ à corriger.")
     end
   end
+
+  describe "GET /posts/:id" do
+    let(:donor) do
+      User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin")
+    end
+    let(:carrots) do
+      Post.create!(name: "Carottes", category: "Fruits et légumes", quantity: 40, unit: "kg",
+                   limit_date: Date.new(Date.current.year + 1, 12, 3), user: donor)
+    end
+
+    it "redirects to the login page when signed out" do
+      get post_path(carrots)
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "displays the post and its donor" do
+        get post_path(carrots)
+        expect(response.body).to include("Carottes", "Les Jardins", "3 chemin du Moulin")
+      end
+
+      it "displays the quantity that is left" do
+        carrots.bookings.create!(user: user, quantity: 25)
+        get post_path(carrots)
+        expect(response.body).to include("15 kg disponibles")
+      end
+
+      it "displays the limit date in French" do
+        get post_path(carrots)
+        expect(response.body).to include("Avant le 3 déc.")
+      end
+
+      it "links to the list of posts" do
+        get post_path(carrots)
+        expect(response.body).to include(%(href="#{posts_path}"))
+      end
+
+      it "hides the description when it is empty" do
+        get post_path(carrots)
+        expect(response.body).not_to include("Description")
+      end
+
+      it "works when the donor has not filled in their profile" do
+        donor.update!(name: nil, address: nil)
+        get post_path(carrots)
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "shows the booking button, not the edit button" do
+        get post_path(carrots)
+        expect(response.body).to include(new_post_booking_path(carrots))
+        expect(response.body).not_to include(edit_post_path(carrots))
+      end
+
+      it "returns a 404 when the post does not exist" do
+        get post_path(id: 0)
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "when signed in as the donor" do
+      before { sign_in donor }
+
+      it "shows the edit button, not the booking button" do
+        get post_path(carrots)
+        expect(response.body).to include(edit_post_path(carrots))
+        expect(response.body).not_to include(new_post_booking_path(carrots))
+      end
+    end
+  end
 end
