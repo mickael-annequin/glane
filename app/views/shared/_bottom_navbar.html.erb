@@ -8,7 +8,8 @@
       <i class="fa-solid fa-gift"></i>
       <span>Mes dons</span>
     <% end %>
-    <%= link_to bookings_path, class: "bottom-navbar-item #{'active' if current_page?(bookings_path)}" do %>
+    <%# Stays highlighted on every bookings page: list, detail and edit %>
+    <%= link_to bookings_path, class: "bottom-navbar-item #{'active' if request.path.start_with?(bookings_path)}" do %>
       <i class="fa-solid fa-calendar-check"></i>
       <span>Réservations</span>
     <% end %>
