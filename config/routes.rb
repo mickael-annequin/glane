@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users
   root to: "pages#home"
-  resources :posts, only: [:index, :new, :create, :show, :edit] do
+  resources :posts, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
     get :my_posts, on: :collection
     resources :bookings, only: [:new, :create]
   end

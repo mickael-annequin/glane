@@ -39,6 +39,29 @@ RSpec.describe Post, type: :model do
     expect(post).to be_valid
   end
 
+  context "with a booking" do
+    before do
+      post.save!
+      post.bookings.create!(user: user, quantity: 5, collect_date: Date.current)
+    end
+
+    it "is invalid when quantity is below the booked quantity" do
+      post.quantity = 4
+      post.valid?
+      expect(post.errors[:quantity]).to include("La quantité déjà réservée est de 5 kg.")
+    end
+
+    it "is valid when quantity equals the booked quantity" do
+      post.quantity = 5
+      expect(post).to be_valid
+    end
+
+    it "can't be deleted" do
+      expect(post.destroy).to be(false)
+      expect(Post.exists?(post.id)).to be(true)
+    end
+  end
+
   describe "#available_quantity" do
     before { post.save! }
 

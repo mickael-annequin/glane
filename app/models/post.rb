@@ -4,7 +4,8 @@ class Post < ApplicationRecord
   UNITS = ["unités", "kg"]
 
   belongs_to :user
-  has_many :bookings
+  # A post with bookings can't be deleted: the bookings belong to other users
+  has_many :bookings, dependent: :restrict_with_error
 
   validates :name, presence: { message: "Indiquez le nom du produit." }
   validates :category, inclusion: { in: CATEGORIES, message: "Choisissez une catégorie." }
@@ -18,8 +19,18 @@ class Post < ApplicationRecord
                                        message: "La date doit être aujourd'hui ou plus tard." },
                          allow_blank: true, on: :create
 
+  validate :quantity_covers_bookings, on: :update
+
   # What is left once all the bookings are removed from the total quantity
   def available_quantity
     quantity - bookings.sum(:quantity)
+  end
+
+  private
+
+  def quantity_covers_bookings
+    return if quantity.nil? || !available_quantity.negative?
+
+    errors.add(:quantity, "La quantité déjà réservée est de #{bookings.sum(:quantity)} #{unit}.")
   end
 end
