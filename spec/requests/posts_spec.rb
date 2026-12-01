@@ -84,6 +84,50 @@ RSpec.describe "Posts", type: :request do
     end
   end
 
+  describe "GET /posts/my_posts" do
+    let(:other_user) do
+      User.create!(email: "other@example.com", password: "password", name: "L'Escale", address: "45 avenue Berthelot, Lyon", phone: "0400000002")
+    end
+    let!(:apples) { Post.create!(valid_params.merge(user: user)) }
+
+    it "redirects to the login page when signed out" do
+      get my_posts_posts_path
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    context "when signed in" do
+      before { sign_in user }
+
+      it "displays the user's post with a link to its page" do
+        get my_posts_posts_path
+        expect(response.body).to include("Mes dons", "Pommes", post_path(apples))
+      end
+
+      it "hides the posts of other users" do
+        Post.create!(valid_params.merge(name: "Carottes", user: other_user))
+        get my_posts_posts_path
+        expect(response.body).not_to include("Carottes")
+      end
+
+      it "keeps an expired post" do
+        apples.update!(limit_date: Date.yesterday)
+        get my_posts_posts_path
+        expect(response.body).to include("Pommes")
+      end
+
+      it "keeps a fully booked post" do
+        apples.bookings.create!(user: other_user, quantity: 12)
+        get my_posts_posts_path
+        expect(response.body).to include("Pommes")
+      end
+
+      it "is linked from the bottom navbar" do
+        get posts_path
+        expect(response.body).to include(%(href="#{my_posts_posts_path}"))
+      end
+    end
+  end
+
   describe "GET /posts/:id" do
     let(:donor) do
       User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin", phone: "0400000005")
