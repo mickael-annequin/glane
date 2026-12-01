@@ -1,0 +1,41 @@
+require "rails_helper"
+
+RSpec.describe Post, type: :model do
+  let(:user) { User.create!(email: "test@example.com", password: "password") }
+  let(:post) do
+    Post.new(name: "Pommes", category: "Fruits et légumes", quantity: 12,
+             unit: "kg", limit_date: Date.current, user: user)
+  end
+
+  it "is valid with all its required attributes" do
+    expect(post).to be_valid
+  end
+
+  it "belongs to a user" do
+    expect(post.tap(&:save!).user).to eq(user)
+  end
+
+  it "is listed in the posts of its user" do
+    post.save!
+    expect(user.posts).to include(post)
+  end
+
+  # Each line is: attribute, wrong value
+  [
+    [:name, ""], [:category, "Jouets"], [:unit, "litres"],
+    [:quantity, nil], [:quantity, 0], [:quantity, 1.5], [:quantity, 1_000_000],
+    [:limit_date, nil], [:limit_date, Date.yesterday], [:user, nil]
+  ].each do |attribute, value|
+    it "is invalid when #{attribute} is #{value.inspect}" do
+      post[attribute == :user ? :user_id : attribute] = value
+      post.valid?
+      expect(post.errors[attribute]).not_to be_empty
+    end
+  end
+
+  it "stays valid on update after its limit_date" do
+    post.save!
+    post.limit_date = Date.yesterday
+    expect(post).to be_valid
+  end
+end
