@@ -199,4 +199,103 @@ RSpec.describe "Posts", type: :request do
       end
     end
   end
+
+  describe "edit and delete a post" do
+    let(:other_user) do
+      User.create!(email: "other@example.com", password: "password", name: "L'Escale", address: "45 avenue Berthelot, Lyon", phone: "0400000002")
+    end
+    let!(:apples) { Post.create!(valid_params.merge(user: user)) }
+
+    def update_post(params)
+      patch post_path(apples), params: { post: params }
+    end
+
+    context "when signed out" do
+      it "redirects the edit form to the login page" do
+        get edit_post_path(apples)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it "does not update the post" do
+        update_post(name: "Poires")
+        expect(apples.reload.name).to eq("Pommes")
+      end
+
+      it "does not delete the post" do
+        expect { delete post_path(apples) }.not_to change(Post, :count)
+      end
+    end
+
+    context "when signed in as the author" do
+      before { sign_in user }
+
+      it "displays the form with the post" do
+        get edit_post_path(apples)
+        expect(response.body).to include("Enregistrer les modifications", %(value="Pommes"))
+      end
+
+      it "updates the post and shows a message" do
+        update_post(name: "Poires", quantity: 20)
+        expect(apples.reload).to have_attributes(name: "Poires", quantity: 20)
+        expect(response).to redirect_to(post_path(apples))
+        follow_redirect!
+        expect(response.body).to include("Votre annonce a bien été modifiée.")
+      end
+
+      it "displays the form again with the error" do
+        update_post(name: "")
+        expect(response).to have_http_status(422)
+        expect(response.body).to include("Indiquez le nom du produit.")
+      end
+
+      it "ignores a user_id sent in the params" do
+        update_post(user_id: other_user.id)
+        expect(apples.reload.user).to eq(user)
+      end
+
+      it "deletes the post and redirects to my posts" do
+        expect { delete post_path(apples) }.to change(Post, :count).by(-1)
+        expect(response).to redirect_to(my_posts_posts_path)
+        follow_redirect!
+        expect(response.body).to include("Votre annonce a bien été supprimée.")
+      end
+
+      it "does not delete a post with bookings" do
+        apples.bookings.create!(user: other_user, quantity: 5, collect_date: Date.current)
+        expect { delete post_path(apples) }.not_to change { [Post.count, Booking.count] }
+        follow_redirect!
+        expect(response.body).to include("Cette annonce a des réservations")
+      end
+
+      it "shows the delete button with a confirmation" do
+        get post_path(apples)
+        expect(response.body).to include('data-turbo-method="delete"', "Voulez-vous vraiment supprimer cette annonce ?")
+      end
+    end
+
+    context "when signed in as another user" do
+      before { sign_in other_user }
+
+      it "refuses the edit form" do
+        get edit_post_path(apples)
+        expect(response).to redirect_to(post_path(apples))
+      end
+
+      it "does not update the post" do
+        update_post(name: "Poires")
+        expect(apples.reload.name).to eq("Pommes")
+        expect(response).to redirect_to(post_path(apples))
+      end
+
+      it "does not delete the post" do
+        expect { delete post_path(apples) }.not_to change(Post, :count)
+        expect(response).to redirect_to(post_path(apples))
+      end
+
+      it "does not show the delete button" do
+        get post_path(apples)
+        expect(response.body).not_to include("Supprimer")
+      end
+    end
+  end
 end

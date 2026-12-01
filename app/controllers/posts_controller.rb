@@ -1,4 +1,7 @@
 class PostsController < ApplicationController
+  before_action :set_post, only: [:show, :edit, :update, :destroy]
+  before_action :check_author, only: [:edit, :update, :destroy]
+
   def index
     @posts = Post.where(limit_date: Date.current..).select { |post| post.available_quantity.positive? }
   end
@@ -8,7 +11,6 @@ class PostsController < ApplicationController
   end
 
   def show
-    @post = Post.find(params[:id])
   end
 
   def new
@@ -25,7 +27,37 @@ class PostsController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @post.update(post_params)
+      redirect_to post_path(@post), notice: "Votre annonce a bien été modifiée."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    if @post.destroy
+      redirect_to my_posts_posts_path, notice: "Votre annonce a bien été supprimée.", status: :see_other
+    else
+      redirect_to post_path(@post), alert: "Cette annonce a des réservations : vous ne pouvez pas la supprimer.", status: :see_other
+    end
+  end
+
   private
+
+  def set_post
+    @post = Post.find(params[:id])
+  end
+
+  # Only the author of a post can edit or delete it
+  def check_author
+    return if @post.user == current_user
+
+    redirect_to post_path(@post), alert: "Vous n'êtes pas l'auteur de cette annonce.", status: :see_other
+  end
 
   def post_params
     params.require(:post).permit(:name, :category, :quantity, :unit, :limit_date, :detail, :other)
