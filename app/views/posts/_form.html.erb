@@ -1,0 +1,53 @@
+<%# full_error is disabled because simple_form would add the English column name before our message %>
+<%= simple_form_for post, html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
+  <% errors_count = post.errors.attribute_names.size %>
+  <% if errors_count.positive? %>
+    <div class="alert alert-danger position-static" role="alert">
+      <i class="fa-solid fa-circle-exclamation me-2"></i>
+      <%= errors_count == 1 ? "1 champ à corriger." : "#{errors_count} champs à corriger." %>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.input :name, label: "Nom du produit", placeholder: "Ex. : Pommes Golden" %>
+    <%= render "posts/field_error", post: post, attribute: :name %>
+  </div>
+
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6">Catégorie</legend>
+    <div class="post-form-categories d-flex gap-2 overflow-auto p-1">
+      <% Post::CATEGORIES.each_with_index do |category, index| %>
+        <%= f.radio_button :category, category, class: "btn-check", id: "post_category_#{index}" %>
+        <%= f.label :category, category, for: "post_category_#{index}", class: "btn btn-outline-primary rounded-pill text-nowrap", required: false %>
+      <% end %>
+    </div>
+    <%= render "posts/field_error", post: post, attribute: :category %>
+  </fieldset>
+
+  <div class="row mb-3">
+    <div class="col-8">
+      <%= f.input :quantity, label: "Quantité", input_html: { min: 1, step: 1 } %>
+      <%= render "posts/field_error", post: post, attribute: :quantity %>
+    </div>
+    <div class="col-4">
+      <%= f.input :unit, label: "Unité", collection: Post::UNITS, include_blank: false %>
+      <%= render "posts/field_error", post: post, attribute: :unit %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.input :limit_date, as: :string, label: "À récupérer avant le", input_html: { type: "date" } %>
+    <%= render "posts/field_error", post: post, attribute: :limit_date %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.input :detail, as: :text, label: "Description (facultatif)",
+                placeholder: "État, conditionnement, conservation...", input_html: { rows: 3 } %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.input :other, label: "Informations pratiques (facultatif)", placeholder: "Ex. : Prévoir une glacière" %>
+  </div>
+
+  <%= f.button :submit, submit_text, class: "btn-primary btn-lg w-100" %>
+<% end %>
