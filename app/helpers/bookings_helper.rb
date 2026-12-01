@@ -1,6 +1,9 @@
 module BookingsHelper
   # "45 avenue Berthelot, 69007 Lyon" => "Lyon"
+  # Without a comma we can't find the city, so we show the whole address
   def city(address)
+    return address unless address.include?(",")
+
     address.split(",").last.gsub(/\d/, "").strip
   end
 

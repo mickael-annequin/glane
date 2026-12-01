@@ -1,6 +1,13 @@
 class BookingsController < ApplicationController
-  before_action :set_post
-  before_action :check_post_can_be_booked
+  # Only the form needs a post: the list of my bookings has no post in its URL
+  before_action :set_post, only: [:new, :create]
+  before_action :check_post_can_be_booked, only: [:new, :create]
+
+  def index
+    bookings = current_user.bookings.includes(post: :user).order(:collect_date)
+    @upcoming_bookings = bookings.where(done: false)
+    @past_bookings = bookings.where(done: true)
+  end
 
   def new
     @booking = Booking.new
