@@ -3,4 +3,6 @@ fr:
   date:
     formats:
       short: "%-d %b"
+      with_day: "%a %-d %b"
+    abbr_day_names: [dim., lun., mar., mer., jeu., ven., sam.]
     abbr_month_names: [~, janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.]

@@ -25,9 +25,20 @@
     font-size: 20px;
   }
 
-  &.active,
   &:hover {
     color: $violet;
+  }
+
+  // Highlight the tab of the current page
+  &.active {
+    color: $violet;
+    font-weight: 600;
+
+    i {
+      background: rgba($mauve, 0.25);
+      border-radius: 16px;
+      padding: 4px 16px;
+    }
   }
 }
 

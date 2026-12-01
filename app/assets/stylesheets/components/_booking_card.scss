@@ -1,0 +1,72 @@
+// Tabs "À venir / Passées" on the bookings page
+.booking-tabs {
+  background: white;
+  border-radius: 12px;
+  padding: 4px;
+
+  .nav-link {
+    color: $olive;
+    border-radius: 8px;
+  }
+
+  .nav-link.active {
+    background: $violet;
+    color: white;
+  }
+}
+
+// One booking in the list
+.booking-card {
+  background: white;
+  border: 1px solid rgba($olive, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba($olive, 0.08);
+  transition: box-shadow 0.2s, border-color 0.2s;
+
+  // Show that the whole card is clickable
+  &:hover {
+    border-color: $mauve;
+    box-shadow: 0 4px 12px rgba($violet, 0.12);
+  }
+}
+
+// Square with a basket icon, coloured by category
+.booking-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: rgba($olive, 0.12);
+  color: $olive;
+  font-size: 20px;
+}
+
+.booking-card-icon--fruits-et-legumes {
+  background: rgba($sage, 0.2);
+  color: $sage;
+}
+
+.booking-card-icon--produits-laitiers {
+  background: rgba($mauve, 0.2);
+  color: $mauve;
+}
+
+.booking-card-category {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $olive;
+}
+
+// Green pill with the collect date
+.booking-card-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba($sage, 0.2);
+  color: darken($sage, 25%);
+  font-size: 12px;
+}
