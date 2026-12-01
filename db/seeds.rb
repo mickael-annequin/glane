@@ -1,9 +1,152 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# WARNING: this file deletes all existing data before creating the demo data.
+
+puts "Cleaning database..."
+# Order matters: bookings depend on posts, and posts depend on users
+Booking.destroy_all
+Post.destroy_all
+User.destroy_all
+
+puts "Creating users..."
+password = "password"
+
+food_bank = User.create!(
+  email: "panier@example.com",
+  password: password,
+  name: "Le Panier Partagé",
+  address: "12 rue de la République, 69002 Lyon",
+  phone: "04 00 00 00 01",
+  opening: "Du lundi au vendredi : 9h-17h"
+)
+
+shelter = User.create!(
+  email: "escale@example.com",
+  password: password,
+  name: "Centre d'hébergement L'Escale",
+  address: "45 avenue Berthelot, 69007 Lyon",
+  phone: "04 00 00 00 02",
+  opening: "Tous les jours : 8h-20h"
+)
+
+grocery = User.create!(
+  email: "epicerie@example.com",
+  password: password,
+  name: "L'Épicerie du Coin Solidaire",
+  address: "8 rue Paul Bert, 69003 Lyon",
+  phone: "04 00 00 00 03",
+  opening: "Du mardi au samedi : 10h-18h"
+)
+
+restaurant = User.create!(
+  email: "table@example.com",
+  password: password,
+  name: "La Table d'Insertion",
+  address: "27 grande rue de la Croix-Rousse, 69004 Lyon",
+  phone: "04 00 00 00 04",
+  opening: "Du lundi au vendredi : 8h-16h"
+)
+
+farm = User.create!(
+  email: "jardins@example.com",
+  password: password,
+  name: "Les Jardins Solidaires",
+  address: "3 chemin du Moulin, 69120 Vaulx-en-Velin",
+  phone: "04 00 00 00 05",
+  opening: "Du lundi au samedi : 8h-13h"
+)
+
+puts "Creating posts..."
+carrots = Post.create!(
+  name: "Carottes", detail: "Carottes de saison, non lavées",
+  category: "Fruits et légumes", quantity: 40, unit: "kg",
+  limit_date: Date.today + 10, other: "Prévoir des cagettes", user: farm
+)
+
+Post.create!(
+  name: "Pommes", detail: "Pommes de petit calibre, variété Gala",
+  category: "Fruits et légumes", quantity: 25, unit: "kg",
+  limit_date: Date.today + 14, other: "Prévoir des cagettes", user: farm
+)
+
+Post.create!(
+  name: "Courges", detail: "Butternuts et potimarrons",
+  category: "Fruits et légumes", quantity: 30, unit: "unités",
+  limit_date: Date.today + 30, other: "Accès en voiture possible", user: farm
+)
+
+yogurts = Post.create!(
+  name: "Yaourts nature", detail: "Yaourts de 125 g",
+  category: "Produits laitiers", quantity: 120, unit: "unités",
+  limit_date: Date.today + 5, other: "Prévoir une glacière", user: food_bank
+)
+
+Post.create!(
+  name: "Emmental râpé", detail: "Sachets de 200 g",
+  category: "Produits laitiers", quantity: 35, unit: "unités",
+  limit_date: Date.today + 12, other: "Prévoir une glacière", user: grocery
+)
+
+Post.create!(
+  name: "Cuisses de poulet", detail: "Surgelées, en sachets de 1 kg",
+  category: "Viandes et poissons", quantity: 15, unit: "kg",
+  limit_date: Date.today + 60, other: "Transport surgelé obligatoire", user: food_bank
+)
+
+pasta = Post.create!(
+  name: "Pâtes", detail: "Paquets de 500 g",
+  category: "Épicerie", quantity: 80, unit: "unités",
+  limit_date: Date.today + 180, other: "Se présenter à l'accueil", user: grocery
+)
+
+rice = Post.create!(
+  name: "Riz long", detail: "Sacs de 5 kg",
+  category: "Épicerie", quantity: 50, unit: "kg",
+  limit_date: Date.today + 200, other: "Se présenter à l'accueil", user: shelter
+)
+
+bread = Post.create!(
+  name: "Pains de campagne", detail: "Pains de la veille",
+  category: "Boulangerie", quantity: 20, unit: "unités",
+  limit_date: Date.today + 2, other: "Prévoir des sacs", user: restaurant
+)
+
+Post.create!(
+  name: "Lasagnes aux légumes", detail: "Barquettes individuelles",
+  category: "Plats préparés", quantity: 18, unit: "unités",
+  limit_date: Date.today + 2, other: "Contient du gluten et du lait", user: restaurant
+)
+
+puts "Creating bookings..."
+# Finished bookings: already collected
+Booking.create!(
+  quantity: 10, collect_date: Date.today - 2, done: true,
+  message: "Merci, nous passerons dans la matinée.", user: shelter, post: carrots
+)
+
+Booking.create!(
+  quantity: 20, collect_date: Date.today - 1, done: true,
+  message: "Nous viendrons avec une camionnette.", user: food_bank, post: rice
+)
+
+# Upcoming bookings
+Booking.create!(
+  quantity: 15, collect_date: Date.today + 1,
+  message: "Pour nos ateliers de cuisine.", user: restaurant, post: carrots
+)
+
+Booking.create!(
+  quantity: 40, collect_date: Date.today + 2,
+  message: "Nous apporterons une glacière.", user: shelter, post: yogurts
+)
+
+Booking.create!(
+  quantity: 30, collect_date: Date.today + 3,
+  message: "Est-il possible de passer vers 11h ?", user: food_bank, post: pasta
+)
+
+# This booking takes all the available quantity
+Booking.create!(
+  quantity: 20, collect_date: Date.today + 1,
+  message: "Nous prenons tout le lot, merci !", user: shelter, post: bread
+)
+
+puts "Done! #{User.count} users, #{Post.count} posts, #{Booking.count} bookings."
