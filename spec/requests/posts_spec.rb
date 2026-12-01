@@ -81,6 +81,26 @@ RSpec.describe "Posts", type: :request do
         get posts_path
         expect(response.body).not_to include("Pommes")
       end
+
+      context "with the category filter" do
+        let!(:bread) { Post.create!(valid_params.merge(name: "Baguettes", category: "🥖 Boulangerie", user: user)) }
+
+        it "displays every category with Tout" do
+          get posts_path
+          expect(response.body).to include("Pommes", "Baguettes")
+        end
+
+        it "only displays the posts of the selected category" do
+          get posts_path(category: "🥖 Boulangerie")
+          expect(response.body).to include("Baguettes")
+          expect(response.body).not_to include("Pommes")
+        end
+
+        it "displays every post when the category is unknown" do
+          get posts_path(category: "Jouets")
+          expect(response.body).to include("Pommes", "Baguettes")
+        end
+      end
     end
   end
 

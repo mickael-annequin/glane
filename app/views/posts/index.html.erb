@@ -3,6 +3,26 @@
 <div class="container py-4">
   <h1 class="h3 fw-bold mb-3">Les annonces</h1>
 
+  <%# "Tout" stays fixed on the left, the categories scroll sideways next to it %>
+  <nav class="category-carousel d-flex gap-2 mb-4" aria-label="Filtrer par catégorie">
+    <%= link_to "Tout", posts_path,
+                class: "category-carousel-btn category-carousel-all #{'active' if @category.nil?}",
+                aria: { current: ("page" if @category.nil?) } %>
+
+    <div class="category-carousel-scroll d-flex gap-2 overflow-auto">
+      <% Post::CATEGORIES.each do |category| %>
+        <%# "🍇 Fruits et légumes" becomes the emoji on line 1 and the name on line 2 %>
+        <% emoji, label = category.split(" ", 2) %>
+        <%= link_to posts_path(category: category),
+                    class: "category-carousel-btn #{'active' if category == @category}",
+                    aria: { current: ("page" if category == @category) } do %>
+          <span class="category-carousel-emoji" aria-hidden="true"><%= emoji %></span>
+          <span><%= label %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </nav>
+
   <div class="row g-3">
     <% @posts.each do |post| %>
       <div class="col-12 col-md-6 col-lg-4">
