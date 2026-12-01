@@ -77,7 +77,7 @@ RSpec.describe "Posts", type: :request do
       end
 
       it "hides a fully booked post" do
-        apples.bookings.create!(user: user, quantity: 12)
+        apples.bookings.create!(user: user, quantity: 12, collect_date: Date.current)
         get posts_path
         expect(response.body).not_to include("Pommes")
       end
@@ -151,7 +151,7 @@ RSpec.describe "Posts", type: :request do
       end
 
       it "displays the quantity that is left" do
-        carrots.bookings.create!(user: user, quantity: 25)
+        carrots.bookings.create!(user: user, quantity: 25, collect_date: Date.current)
         get post_path(carrots)
         expect(response.body).to include("15 kg disponibles")
       end

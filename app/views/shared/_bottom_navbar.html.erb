@@ -1,20 +1,20 @@
 <% if user_signed_in? %>
   <nav class="bottom-navbar">
-    <%= link_to root_path, class: "bottom-navbar-item #{'active' if current_page?(root_path)}" do %>
-      <i class="fa-solid fa-house"></i>
-      <span>Accueil</span>
+    <%= link_to posts_path, class: "bottom-navbar-item #{'active' if current_page?(posts_path) || current_page?(root_path)}" do %>
+      <i class="fa-solid fa-table-cells-large"></i>
+      <span>Annonces</span>
     <% end %>
     <%= link_to my_posts_posts_path, class: "bottom-navbar-item #{'active' if current_page?(my_posts_posts_path)}" do %>
       <i class="fa-solid fa-gift"></i>
       <span>Mes dons</span>
     <% end %>
-    <%= link_to "#", class: "bottom-navbar-item" do %>
-      <i class="fa-solid fa-circle-plus"></i>
-      <span>Publier</span>
-    <% end %>
-    <%= link_to "#", class: "bottom-navbar-item" do %>
+    <%= link_to bookings_path, class: "bottom-navbar-item #{'active' if current_page?(bookings_path)}" do %>
       <i class="fa-solid fa-calendar-check"></i>
       <span>Réservations</span>
+    <% end %>
+    <%= link_to new_post_path, class: "bottom-navbar-item #{'active' if current_page?(new_post_path)}" do %>
+      <i class="fa-solid fa-circle-plus"></i>
+      <span>Publier</span>
     <% end %>
   </nav>
 <% end %>
