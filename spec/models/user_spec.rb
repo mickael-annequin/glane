@@ -1,0 +1,34 @@
+require "rails_helper"
+
+RSpec.describe User, type: :model do
+  def build_user(attributes = {})
+    User.new({
+      email: "asso@example.com",
+      password: "secret123",
+      name: "Les Restos du Quartier",
+      address: "12 rue de la Paix, Paris",
+      phone: "0102030405",
+      opening: "Lun–Ven 9h–18h"
+    }.merge(attributes))
+  end
+
+  it "is valid with a name, an address and a phone" do
+    expect(build_user).to be_valid
+  end
+
+  it "is invalid without a name" do
+    expect(build_user(name: nil)).not_to be_valid
+  end
+
+  it "is invalid without an address" do
+    expect(build_user(address: nil)).not_to be_valid
+  end
+
+  it "is invalid without a phone" do
+    expect(build_user(phone: nil)).not_to be_valid
+  end
+
+  it "is valid without opening hours" do
+    expect(build_user(opening: nil)).to be_valid
+  end
+end

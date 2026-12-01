@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Posts", type: :request do
   include Devise::Test::IntegrationHelpers
 
-  let(:user) { User.create!(email: "test@example.com", password: "password") }
+  let(:user) { User.create!(email: "test@example.com", password: "password", name: "Le Panier Partagé", address: "12 rue de la République, Lyon", phone: "0400000001") }
   let(:valid_params) do
     { name: "Pommes", category: "Fruits et légumes", quantity: 12, unit: "kg", limit_date: Date.current }
   end
@@ -37,7 +37,7 @@ RSpec.describe "Posts", type: :request do
     end
 
     it "ignores a user_id sent in the params" do
-      other_user = User.create!(email: "other@example.com", password: "password")
+      other_user = User.create!(email: "other@example.com", password: "password", name: "L'Escale", address: "45 avenue Berthelot, Lyon", phone: "0400000002")
       post posts_path, params: { post: valid_params.merge(user_id: other_user.id) }
       expect(Post.last.user).to eq(user)
     end
@@ -55,7 +55,7 @@ RSpec.describe "Posts", type: :request do
 
   describe "GET /posts/:id" do
     let(:donor) do
-      User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin")
+      User.create!(email: "donor@example.com", password: "password", name: "Les Jardins", address: "3 chemin du Moulin", phone: "0400000005")
     end
     let(:carrots) do
       Post.create!(name: "Carottes", category: "Fruits et légumes", quantity: 40, unit: "kg",
@@ -97,7 +97,7 @@ RSpec.describe "Posts", type: :request do
       end
 
       it "works when the donor has not filled in their profile" do
-        donor.update!(name: nil, address: nil)
+        donor.update_columns(name: nil, address: nil)
         get post_path(carrots)
         expect(response).to have_http_status(:ok)
       end
