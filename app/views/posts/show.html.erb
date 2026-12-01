@@ -1,0 +1,78 @@
+<% content_for :title, "#{@post.name} - Glane" %>
+<% donor = @post.user %>
+<% donor_name = donor.name.presence || "Structure" %>
+
+<div class="post-show">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <%= link_to posts_path, class: "btn btn-light border rounded-circle", aria: { label: "Retour aux annonces" } do %>
+            <i class="fa-solid fa-chevron-left"></i>
+          <% end %>
+          <span class="fw-bold">Détail de l'annonce</span>
+        </div>
+
+        <div class="post-show-visual d-flex align-items-center justify-content-center mb-3">
+          <i class="fa-solid fa-basket-shopping fa-3x"></i>
+        </div>
+
+        <p class="post-show-category small fw-bold text-uppercase mb-1"><%= @post.category %></p>
+        <h1 class="h3 fw-bold text-break"><%= @post.name %></h1>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge post-show-quantity">
+            <i class="fa-solid fa-scale-balanced me-1"></i> <%= available_label(@post) %>
+          </span>
+          <span class="badge post-show-date">
+            <i class="fa-regular fa-clock me-1"></i> Avant le <%= l(@post.limit_date, format: :short, locale: :fr) %>
+          </span>
+        </div>
+
+        <% if @post.detail.present? || @post.other.present? %>
+          <div class="card mb-3">
+            <div class="card-body text-break">
+              <h2 class="h6 fw-bold">Description</h2>
+              <% if @post.detail.present? %>
+                <p class="text-muted mb-2"><%= @post.detail %></p>
+              <% end %>
+              <% if @post.other.present? %>
+                <p class="d-flex gap-2 mb-0"><i class="fa-solid fa-circle-info fa-fw mt-1"></i> <%= @post.other %></p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="card mb-3">
+          <div class="card-body text-break">
+            <h2 class="h6 fw-bold">Structure qui donne</h2>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="post-show-initials d-flex align-items-center justify-content-center fw-bold"><%= initials(donor_name) %></span>
+              <span class="fw-bold"><%= donor_name %></span>
+            </div>
+            <% if donor.address.present? %>
+              <p class="d-flex gap-2 mb-2"><i class="fa-solid fa-location-dot fa-fw mt-1"></i> <%= donor.address %></p>
+            <% end %>
+            <% if donor.opening.present? %>
+              <p class="d-flex gap-2 mb-0"><i class="fa-regular fa-clock fa-fw mt-1"></i> <%= donor.opening %></p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="post-show-action border-top">
+    <div class="container py-3">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <% if donor == current_user %>
+            <%= link_to "Modifier l'annonce", edit_post_path(@post), class: "btn btn-primary btn-lg w-100" %>
+          <% else %>
+            <%= link_to "Réserver ce surplus", new_post_booking_path(@post), class: "btn btn-primary btn-lg w-100" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

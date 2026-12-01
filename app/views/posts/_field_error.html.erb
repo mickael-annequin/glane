@@ -1,0 +1,3 @@
+<% if post.errors[attribute].any? %>
+  <div class="text-danger small mt-1"><%= post.errors[attribute].first %></div>
+<% end %>

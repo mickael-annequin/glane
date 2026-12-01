@@ -1,0 +1,6 @@
+# Only used to display dates in French: l(date, format: :short, locale: :fr)
+fr:
+  date:
+    formats:
+      short: "%-d %b"
+    abbr_month_names: [~, janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.]

@@ -1,10 +1,15 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<h2>Ma structure</h2>
 
 <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :email, required: true, autofocus: true %>
+    <%= f.input :name, label: "Nom de la structure", required: true, autofocus: true %>
+    <%= f.input :email, required: true %>
+    <%= f.input :address, label: "Adresse", required: true %>
+    <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
+    <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
+                input_html: { rows: 4, placeholder: "Ex : Lun–Ven 9h–18h, Sam 9h–12h" } %>
 
     <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
       <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
