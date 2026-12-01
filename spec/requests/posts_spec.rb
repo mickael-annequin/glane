@@ -116,7 +116,7 @@ RSpec.describe "Posts", type: :request do
       end
 
       it "keeps a fully booked post" do
-        apples.bookings.create!(user: other_user, quantity: 12)
+        apples.bookings.create!(user: other_user, quantity: 12, collect_date: Date.current)
         get my_posts_posts_path
         expect(response.body).to include("Pommes")
       end
