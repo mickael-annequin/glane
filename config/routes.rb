@@ -4,13 +4,20 @@ Rails.application.routes.draw do
    devise_scope :user do
     get "users/change_password", to: "users/registrations#edit_password", as: :change_password
   end
-  
-  root to: "pages#home"
+
+  root to: "posts#index"
   resources :posts, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
     get :my_posts, on: :collection
     resources :bookings, only: [:new, :create]
   end
   resources :bookings, only: [:index, :show, :edit, :update, :destroy]
+
+  resources :bookings, only: [] do
+    member do
+      patch :mark_as_done
+    end
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

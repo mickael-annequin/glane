@@ -123,6 +123,17 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).to include("Mes dons", "Pommes", post_path(apples))
       end
 
+      it "lists the bookings of each post" do
+        Booking.create!(user: other_user, post: apples, quantity: 1, collect_date: Date.current)
+        get my_posts_posts_path
+        expect(response.body).to include(ERB::Util.html_escape(other_user.name))
+      end
+
+      it "shows a message when a post has no booking" do
+        get my_posts_posts_path
+        expect(response.body).to include("Pas encore de réservation")
+      end
+
       it "hides the posts of other users" do
         Post.create!(valid_params.merge(name: "Carottes", user: other_user))
         get my_posts_posts_path
