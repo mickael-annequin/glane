@@ -1,40 +1,67 @@
-<h2>Ma structure</h2>
+<% content_for :title, "Ma structure - Glane" %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1 class="h3 fw-bold mb-4">Ma structure</h1>
 
-  <div class="form-inputs">
-    <%= f.input :name, label: "Nom de la structure", required: true, autofocus: true %>
-    <%= f.input :email, required: true %>
-    <%= f.input :address, label: "Adresse", required: true %>
-    <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
-    <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
-                input_html: { rows: 4, placeholder: "Ex : Lun–Ven 9h–18h, Sam 9h–12h" } %>
+      <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name),
+                          html: { method: :put, class: "post-form" },
+                          defaults: { required: false, full_error: false }) do |f| %>
+          <%= f.error_notification message: "Merci de corriger les champs ci-dessous." %>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
-    <% end %>
+          <div class="mb-4">
+            <%= f.input :name, label: "Nom de la structure", required: true, autofocus: true %>
+          </div>
 
-    <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
+          <div class="mb-4">
+            <%= f.input :email, required: true %>
+          </div>
+
+          <div class="mb-4">
+            <%= f.input :address, label: "Adresse", required: true %>
+          </div>
+
+          <div class="mb-4">
+            <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
+          </div>
+
+          <div class="mb-4">
+            <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
+                        input_html: { rows: 4, placeholder: "Ex : Lun–Ven 9h–18h, Sam 9h–12h" } %>
+          </div>
+
+
+            <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+              <p>En attente de confirmation pour: <%= resource.unconfirmed_email %></p>
+            <% end %>
+
+          <div class="mb-4">
+            <%= f.input :current_password,
+                        hint: "Mettre le mot de passe actuel",
+                        required: true,
+                        input_html: { autocomplete: "current-password" } %>
+          </div>
+
+          <div class="form-actions">
+            <%= f.button :submit, "Enregistrer les modifications", class: "btn-primary btn-lg w-100" %>
+          </div>
+        <% end %>
+
+        <%= link_to "Changer le mot de passe", change_password_path, class: "btn btn-outline-primary btn-lg w-100 mt-3" %>
+
+        <hr class="my-5">
+
+        <h2 class="h5 fw-bold mb-3">Supprimer mon compte</h2>
+
+        <%= button_to "Supprimer mon compte", registration_path(resource_name),
+                    method: :delete,
+                    class: "btn btn-outline-danger w-100",
+                    data: { turbo_confirm: "Etes-vous sûre ? Cette action est définitive." } %>
+
+      <div class="mt-4 texte-center">
+        <%= link_to "Retour aux annonces", posts_path %>
+    </div>
   </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
-  </div>
-<% end %>
-
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
-
-<%= link_to "Back", :back %>
+</div>
+</div>
