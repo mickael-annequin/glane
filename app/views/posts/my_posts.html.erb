@@ -3,7 +3,33 @@
 <div class="container py-4">
   <h1 class="h3 fw-bold mb-3">Mes dons</h1>
 
-  <div class="row g-3">
-    <%= render partial: "posts/card", collection: @posts, as: :post %>
-  </div>
+  <% @posts.each do |post| %>
+    <%# Only the bookings that haven't been collected yet %>
+    <% pending_bookings = post.bookings.reject { |booking| booking.done? } %>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h2 class="h5 fw-bold"><%= link_to post.name, post_path(post), class: "text-reset" %></h2>
+          <%= link_to "Modifier", edit_post_path(post), class: "btn btn-sm btn-outline-secondary" %>
+        </div>
+        <p class="text-muted">
+          <%= post.quantity %> <%= post.unit %> publiés · <%= post.available_quantity %> <%= post.unit %> encore disponibles
+        </p>
+
+        <% if pending_bookings.empty? %>
+          <p>Pas encore de réservation. L'annonce est visible par toutes les structures.</p>
+        <% else %>
+          <ul>
+            <% pending_bookings.each do |booking| %>
+              <li>
+                <%= booking.user.name %> : <%= booking.quantity %> <%= post.unit %> réservés,
+                retrait prévu le <%= booking.collect_date.strftime("%d/%m/%Y") %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 </div>
