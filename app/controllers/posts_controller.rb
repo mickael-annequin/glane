@@ -1,6 +1,6 @@
 class PostsController < ApplicationController
-  before_action :set_post, only: [:show, :edit, :update, :destroy]
-  before_action :check_author, only: [:edit, :update, :destroy]
+  before_action :set_post, only: %i[show edit update destroy]
+  before_action :check_author, only: %i[edit update destroy]
 
   def index
     # Only keep a category that exists: an unknown one shows every post
@@ -12,7 +12,7 @@ class PostsController < ApplicationController
   end
 
   def my_posts
-    @posts = current_user.posts
+    @posts = current_user.posts.includes(bookings: :user).order(:limit_date)
   end
 
   def show
@@ -47,7 +47,8 @@ class PostsController < ApplicationController
     if @post.destroy
       redirect_to my_posts_posts_path, notice: "Votre annonce a bien été supprimée.", status: :see_other
     else
-      redirect_to post_path(@post), alert: "Cette annonce a des réservations : vous ne pouvez pas la supprimer.", status: :see_other
+      redirect_to post_path(@post), alert: "Cette annonce a des réservations : vous ne pouvez pas la supprimer.",
+                                    status: :see_other
     end
   end
 
