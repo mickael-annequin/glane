@@ -25,6 +25,10 @@
               <li>
                 <%= booking.user.name %> : <%= booking.quantity %> <%= post.unit %> réservés,
                 retrait prévu le <%= booking.collect_date.strftime("%d/%m/%Y") %>
+                <%= button_to "Marqué comme récupéré",
+                              mark_as_done_booking_path(booking),
+                              method: :patch,
+                              class:"btn btn-primary btn-sm" %>
               </li>
             <% end %>
           </ul>
