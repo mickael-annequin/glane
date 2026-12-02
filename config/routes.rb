@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: { registrations: "users/registrations" }
+
+   devise_scope :user do
+    get "users/change_password", to: "users/registrations#edit_password", as: :change_password
+  end
+
   root to: "posts#index"
   resources :posts, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
     get :my_posts, on: :collection
