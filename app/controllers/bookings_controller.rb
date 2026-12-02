@@ -15,6 +15,10 @@ class BookingsController < ApplicationController
   def show
   end
 
+  def confirmation
+    @booking = current_user.bookings.find(params[:id])
+  end
+
   def new
     @booking = Booking.new
   end
@@ -24,7 +28,7 @@ class BookingsController < ApplicationController
     @booking.post = @post
     @booking.user = current_user
     if @booking.save
-      redirect_to post_path(@post), notice: "Votre réservation a bien été enregistrée."
+    redirect_to booking_confirmation_path(@booking), notice: "Votre réservation a bien été enregistrée."
     else
       render :new, status: :unprocessable_entity
     end
