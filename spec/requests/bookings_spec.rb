@@ -269,4 +269,34 @@ RSpec.describe "Bookings", type: :request do
       end
     end
   end
+
+  describe "marking a booking as collected" do
+    let!(:booking) { Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples) }
+
+    it "does not mark the booking when signed out" do
+      patch mark_as_done_booking_path(booking)
+      expect(response).to redirect_to(new_user_session_path)
+      expect(booking.reload.done).to be(false)
+    end
+
+    context "when signed in as the donor" do
+      before { sign_in donor }
+
+      it "shows the button under the booking on my posts page" do
+        get my_posts_posts_path
+        expect(response.body).to include("Marqué comme récupéré")
+      end
+
+      it "marks the booking as collected" do
+        patch mark_as_done_booking_path(booking)
+        expect(booking.reload.done).to be(true)
+      end
+
+      it "redirects to the posts with a success message" do
+        patch mark_as_done_booking_path(booking)
+        expect(response).to redirect_to(posts_path)
+        expect(flash[:notice]).to eq("Reservation bien récupérée")
+      end
+    end
+  end
 end
