@@ -11,6 +11,7 @@ class Booking < ApplicationRecord
                            allow_blank: true, on: :create, unless: :done
   validate :quantity_is_available
   validate :collect_date_before_limit_date
+  validate :collect_date_on_opening_day
 
   private
 
@@ -26,5 +27,14 @@ class Booking < ApplicationRecord
     return if post.nil? || collect_date.nil?
 
     errors.add(:collect_date, "La date dépasse la date limite de l'annonce.") if collect_date > post.limit_date
+  end
+
+  def collect_date_on_opening_day
+    return if post.nil? || collect_date.nil? || post.user.opening_days.empty?
+
+    return if post.user.opening_days.include?(collect_date.wday)
+
+    errors.add(:collect_date,
+               "La date est en dehors des jours d'ouverture.")
   end
 end
