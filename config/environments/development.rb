@@ -32,8 +32,18 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Do care if the mailer can't send.
+  config.action_mailer.raise_delivery_errors = true
+
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: "smtp.gmail.com",                   # le serveur d'envoi de Gmail
+    port: 587,                                   # le port standard pour envoyer de façon sécurisée
+    user_name: ENV.fetch("GMAIL_USERNAME", nil), # ton adresse Gmail
+    password: ENV.fetch("GMAIL_APP_PASSWORD", nil), # le mot de passe d'application (pas ton vrai mot de passe)
+    authentication: :plain,                      # la façon de se présenter à Gmail
+    enable_starttls_auto: true                   # chiffre la connexion
+  }
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
