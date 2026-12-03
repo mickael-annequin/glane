@@ -2,8 +2,21 @@
 <%# On edit, the booking's own quantity is available again %>
 <% maximum = post.available_quantity + booking.quantity_in_database.to_i %>
 <%= simple_form_for (booking.persisted? ? booking : [post, booking]), html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
-  <div class="mb-3">
-    <%= f.input :quantity, label: "Quantité (#{post.unit})", input_html: { min: 1, max: maximum, step: 1 } %>
+  <div class="mb-3" data-controller="quantity">
+    <%# f.label :quantity, "Quantité", class: "form-label" %>
+    <div class="input-group">
+      <button type="button" class="btn btn-primary fw-bold" data-action="click->quantity#decrement">-</button>
+      <span class="input-group-text">Quantité</span>
+      <%= f.input_field :quantity,
+                      class: "form-control text-center fw-bold",
+                      min: 1,
+                      max: maximum,
+                      step: 1,
+                      data: { quantity_target: "input" } %>
+      <span class="input-group-text"> - <%= post.unit %> - </span>
+      <button type="button" class="btn btn-primary fw-bold" data-action="click->quantity#increment">+</button>
+    </div>
+
     <div class="form-text">
       <% if booking.persisted? %>
         jusqu'à <%= maximum %> <%= post.unit %> (votre réservation comprise)
