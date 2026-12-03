@@ -3,10 +3,10 @@
 <% maximum = post.available_quantity + booking.quantity_in_database.to_i %>
 <%= simple_form_for (booking.persisted? ? booking : [post, booking]), html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
   <div class="mb-3" data-controller="quantity">
-    <%# f.label :quantity, "Quantité", class: "form-label" %>
     <div class="input-group">
       <button type="button" class="btn btn-primary fw-bold" data-action="click->quantity#decrement">-</button>
-      <span class="input-group-text">Quantité</span>
+      <%# A real label (not a span): screen readers announce the field as "Quantité" %>
+      <%= f.label :quantity, "Quantité", class: "input-group-text" %>
       <%= f.input_field :quantity,
                       class: "form-control text-center fw-bold",
                       min: 1,
