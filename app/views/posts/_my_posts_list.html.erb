@@ -1,0 +1,80 @@
+<% if posts.any? %>
+  <% posts.each do |post| %>
+    <%# Terminés: the collected bookings / En cours: the bookings still to collect %>
+    <% shown_bookings = post.bookings.select { |booking| booking.done == finished } %>
+
+    <div class="card booking-card mb-3">
+      <div class="card-body">
+
+        <%# Top: icon, name, current stock, and "Modifier" or a badge %>
+        <div class="d-flex align-items-center gap-3">
+          <div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
+            <i class="fa-solid fa-basket-shopping"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none" %></h2>
+            <p class="small text-muted mb-0">
+              <% if post.bookings.empty? %>
+                <%= post.quantity %> <%= post.unit %> · avant le <%= l(post.limit_date, format: "%-d %b", locale: :fr) %>
+              <% elsif post.finished? %>
+                <%= post.quantity %> <%= post.unit %> · tout est parti
+              <% else %>
+                <%= post.quantity %> <%= post.unit %> publiés ·
+                <%= post.collected_quantity %> retirés ·
+                <%= post.available_quantity %> encore disponibles
+              <% end %>
+            </p>
+          </div>
+          <% if finished %>
+            <span class="booking-card-badge">
+              <i class="fa-solid fa-check"></i> <%= post.finished? ? "Terminé" : "En partie retiré" %>
+            </span>
+          <% else %>
+            <%= link_to edit_post_path(post), class: "small fw-bold text-primary text-decoration-none" do %>
+              <i class="fa-solid fa-pen"></i> Modifier
+            <% end %>
+          <% end %>
+        </div>
+
+        <hr>
+
+        <%# Bottom: the bookings of this tab, or a message when there is none %>
+        <% if shown_bookings.empty? %>
+          <p class="small text-muted mb-0">
+            <%= post.bookings.empty? ? "Pas encore de réservation. L'annonce est visible par toutes les structures." : "Aucun retrait en attente." %>
+          </p>
+        <% end %>
+
+        <% shown_bookings.each do |booking| %>
+          <% if finished %>
+            <p class="small text-muted mb-1">
+              <i class="fa-solid fa-check"></i>
+              Récupéré par <%= booking.user.name %> · <%= booking.quantity %> <%= post.unit %> ·
+              le <%= l(booking.collect_date, format: "%-d %b", locale: :fr) %>
+            </p>
+          <% else %>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="rounded-circle bg-primary-subtle text-primary fw-bold small d-flex align-items-center justify-content-center"
+                    style="width: 32px; height: 32px;"><%= initials(booking.user.name) %></span>
+              <div class="flex-grow-1">
+                <p class="small fw-bold mb-0"><%= booking.user.name %></p>
+                <p class="small text-muted mb-0">
+                  <%= booking.quantity %> <%= post.unit %> · retrait <%= l(booking.collect_date, format: :with_day, locale: :fr) %>
+                </p>
+              </div>
+              <%= button_to "Marquer retiré", mark_as_done_booking_path(booking), method: :patch,
+                            class: "btn btn-sm btn-outline-primary rounded-pill" %>
+            </div>
+          <% end %>
+        <% end %>
+
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <div class="text-center py-5">
+    <div class="booking-card-icon mx-auto mb-3"><i class="fa-solid fa-basket-shopping"></i></div>
+    <p class="fw-bold mb-1"><%= empty_message %></p>
+    <%= link_to "Publier un don", new_post_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

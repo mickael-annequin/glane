@@ -12,7 +12,9 @@ class PostsController < ApplicationController
   end
 
   def my_posts
-    @posts = current_user.posts.includes(bookings: :user).order(:limit_date)
+    posts = current_user.posts.includes(bookings: :user).order(:limit_date)
+    @ongoing_posts = posts.reject { |post| post.finished? }
+    @finished_posts = posts.select { |post| post.collected_quantity.positive? }
   end
 
   def show

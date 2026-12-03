@@ -80,4 +80,42 @@ RSpec.describe Post, type: :model do
       expect(post.available_quantity).to eq(0)
     end
   end
+
+  describe "#finished?" do
+    before { post.save! }
+
+    it "is not finished without any booking" do
+      expect(post.finished?).to be(false)
+    end
+
+    it "is not finished while a booking is waiting to be collected" do
+      post.bookings.create!(user: user, quantity: 12, collect_date: Date.current)
+      expect(post.finished?).to be(false)
+    end
+
+    it "is not finished when only a part was booked and collected" do
+      post.bookings.create!(user: user, quantity: 6, collect_date: Date.current, done: true)
+      expect(post.finished?).to be(false)
+    end
+
+    it "is finished when everything is booked and collected" do
+      post.bookings.create!(user: user, quantity: 12, collect_date: Date.current, done: true)
+      expect(post.finished?).to be(true)
+    end
+  end
+
+  describe "#collected_quantity" do
+    before { post.save! }
+
+    it "is 0 without any collected booking" do
+      post.bookings.create!(user: user, quantity: 2, collect_date: Date.current)
+      expect(post.collected_quantity).to eq(0)
+    end
+
+    it "counts only the collected bookings" do
+      post.bookings.create!(user: user, quantity: 6, collect_date: Date.current, done: true)
+      post.bookings.create!(user: user, quantity: 2, collect_date: Date.current)
+      expect(post.collected_quantity).to eq(6)
+    end
+  end
 end

@@ -53,7 +53,7 @@ class BookingsController < ApplicationController
   def mark_as_done
     @booking = Booking.find(params[:id])
     @booking.update(done: true)
-    redirect_to posts_path, notice: "Reservation bien récupérée"
+    redirect_to my_posts_posts_path, notice: "Reservation bien récupérée"
   end
 
   private

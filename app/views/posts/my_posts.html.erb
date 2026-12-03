@@ -3,37 +3,25 @@
 <div class="container py-4">
   <h1 class="h3 fw-bold mb-3">Mes dons</h1>
 
-  <% @posts.each do |post| %>
-    <%# Only the bookings that haven't been collected yet %>
-    <% pending_bookings = post.bookings.reject { |booking| booking.done? } %>
+  <ul class="nav nav-pills nav-fill booking-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#ongoing" type="button" role="tab">
+        En cours · <%= @ongoing_posts.size %>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#finished" type="button" role="tab">
+        Terminés
+      </button>
+    </li>
+  </ul>
 
-    <div class="card mb-3">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <h2 class="h5 fw-bold"><%= link_to post.name, post_path(post), class: "text-reset" %></h2>
-          <%= link_to "Modifier", edit_post_path(post), class: "btn btn-sm btn-outline-secondary" %>
-        </div>
-        <p class="text-muted">
-          <%= post.quantity %> <%= post.unit %> publiés · <%= post.available_quantity %> <%= post.unit %> encore disponibles
-        </p>
-
-        <% if pending_bookings.empty? %>
-          <p>Pas encore de réservation. L'annonce est visible par toutes les structures.</p>
-        <% else %>
-          <ul>
-            <% pending_bookings.each do |booking| %>
-              <li>
-                <%= booking.user.name %> : <%= booking.quantity %> <%= post.unit %> réservés,
-                retrait prévu le <%= booking.collect_date.strftime("%d/%m/%Y") %>
-                <%= button_to "Marqué comme récupéré",
-                              mark_as_done_booking_path(booking),
-                              method: :patch,
-                              class:"btn btn-primary btn-sm" %>
-              </li>
-            <% end %>
-          </ul>
-        <% end %>
-      </div>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="ongoing" role="tabpanel">
+      <%= render "my_posts_list", posts: @ongoing_posts, finished: false, empty_message: "Aucun don en cours" %>
     </div>
-  <% end %>
+    <div class="tab-pane fade" id="finished" role="tabpanel">
+      <%= render "my_posts_list", posts: @finished_posts, finished: true, empty_message: "Aucun don terminé" %>
+    </div>
+  </div>
 </div>
