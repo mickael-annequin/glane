@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     resources :bookings, only: [:new, :create]
   end
   resources :bookings, only: [:index, :show, :edit, :update, :destroy]
+  get "bookings/:id/confirmation", to: "bookings#confirmation", as: :booking_confirmation
 
   resources :bookings, only: [] do
     member do
