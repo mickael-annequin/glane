@@ -12,8 +12,11 @@
                 input_html: { autocomplete: "email" } %>
     <%= f.input :address, label: "Adresse", required: true %>
     <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
+    <%= f.input :opening_days, label: "Jours d'ouverture", as: :check_boxes,
+                collection: User::OPENING_DAYS,
+                include_hidden: false %>
     <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
-                input_html: { rows: 4, placeholder: "Ex : Lun–Ven 9h–18h, Sam 9h–12h" } %>
+                input_html: { rows: 4, placeholder: "Ex : 9h - 12h / 14h - 18h" } %>
     <%= f.input :password,
                 required: true,
                 hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
