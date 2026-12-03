@@ -26,6 +26,10 @@ class Post < ApplicationRecord
     quantity - bookings.sum(:quantity)
   end
 
+  def finished?
+    available_quantity.zero? && bookings.all? { |booking| booking.done }
+  end
+  
   private
 
   def quantity_covers_bookings
