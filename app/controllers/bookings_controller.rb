@@ -56,6 +56,16 @@ class BookingsController < ApplicationController
     redirect_to my_posts_posts_path, notice: "Reservation bien récupérée"
   end
 
+  def mark_as_not_done
+    @booking = Booking.find(params[:id])
+    if @booking.post.user == current_user
+      @booking.update(done: false)
+      redirect_to my_posts_posts_path, notice: "Le retrait a été annulé : la réservation est de nouveau en cours."
+    else
+      redirect_to my_posts_posts_path, alert: "Vous n'êtes pas l'auteur de cette annonce."
+    end
+  end
+
   private
 
   def set_post

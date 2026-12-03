@@ -1,5 +1,14 @@
-.alert {
-  position: sticky;
-  top: 60px;
+// Flash messages (notice / alert): fixed just above the bottom navbar
+.flashes {
+  position: fixed;
+  bottom: 80px; // height of the bottom navbar
+  left: 12px;
+  right: 12px;
   z-index: 1030;
+
+  .alert {
+    margin-bottom: 8px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba($olive, 0.15);
+  }
 }
