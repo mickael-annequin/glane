@@ -9,13 +9,16 @@ User.destroy_all
 puts "Creating users..."
 password = "password"
 
+# opening_days uses Date#wday numbers: 0 = Sunday, 1 = Monday ... 6 = Saturday
+
 food_bank = User.create!(
   email: "panier@example.com",
   password: password,
   name: "Le Panier Partagé",
   address: "12 rue de la République, 69002 Lyon",
   phone: "04 00 00 00 01",
-  opening: "Du lundi au vendredi : 9h-17h"
+  opening: "Du lundi au vendredi : 9h-17h",
+  opening_days: [1, 2, 3, 4, 5]
 )
 
 shelter = User.create!(
@@ -24,7 +27,8 @@ shelter = User.create!(
   name: "Centre d'hébergement L'Escale",
   address: "45 avenue Berthelot, 69007 Lyon",
   phone: "04 00 00 00 02",
-  opening: "Tous les jours : 8h-20h"
+  opening: "Tous les jours : 8h-20h",
+  opening_days: [1, 2, 3, 4, 5, 6, 0]
 )
 
 grocery = User.create!(
@@ -33,7 +37,8 @@ grocery = User.create!(
   name: "L'Épicerie du Coin Solidaire",
   address: "8 rue Paul Bert, 69003 Lyon",
   phone: "04 00 00 00 03",
-  opening: "Du mardi au samedi : 10h-18h"
+  opening: "Du mardi au samedi : 10h-18h",
+  opening_days: [2, 3, 4, 5, 6]
 )
 
 restaurant = User.create!(
@@ -42,7 +47,8 @@ restaurant = User.create!(
   name: "La Table d'Insertion",
   address: "27 grande rue de la Croix-Rousse, 69004 Lyon",
   phone: "04 00 00 00 04",
-  opening: "Du lundi au vendredi : 8h-16h"
+  opening: "Du lundi au vendredi : 8h-16h",
+  opening_days: [1, 2, 3, 4, 5]
 )
 
 farm = User.create!(
@@ -51,7 +57,8 @@ farm = User.create!(
   name: "Les Jardins Solidaires",
   address: "3 chemin du Moulin, 69120 Vaulx-en-Velin",
   phone: "04 00 00 00 05",
-  opening: "Du lundi au samedi : 8h-13h"
+  opening: "Du lundi au samedi : 8h-13h",
+  opening_days: [1, 2, 3, 4, 5, 6]
 )
 
 puts "Creating posts..."
@@ -106,7 +113,7 @@ rice = Post.create!(
 bread = Post.create!(
   name: "Pains de campagne", detail: "Pains de la veille",
   category: "🥖 Boulangerie", quantity: 20, unit: "unités",
-  limit_date: Date.today + 2, other: "Prévoir des sacs", user: restaurant
+  limit_date: Date.today + 3, other: "Prévoir des sacs", user: restaurant
 )
 
 Post.create!(
@@ -116,36 +123,44 @@ Post.create!(
 )
 
 puts "Creating bookings..."
+# A booking must be collected on a day when the donor is open.
+# This method moves the date to the next opening day (step: 1)
+# or to the previous one (step: -1), so the seed works any day of the week.
+def opening_day(user, date, step: 1)
+  date += step until user.opening_days.include?(date.wday)
+  date
+end
+
 # Finished bookings: already collected
 Booking.create!(
-  quantity: 10, collect_date: Date.today - 2, done: true,
+  quantity: 10, collect_date: opening_day(farm, Date.today - 2, step: -1), done: true,
   message: "Merci, nous passerons dans la matinée.", user: shelter, post: carrots
 )
 
 Booking.create!(
-  quantity: 20, collect_date: Date.today - 1, done: true,
+  quantity: 20, collect_date: opening_day(shelter, Date.today - 1, step: -1), done: true,
   message: "Nous viendrons avec une camionnette.", user: food_bank, post: rice
 )
 
 # Upcoming bookings
 Booking.create!(
-  quantity: 15, collect_date: Date.today + 1,
+  quantity: 15, collect_date: opening_day(farm, Date.today + 1),
   message: "Pour nos ateliers de cuisine.", user: restaurant, post: carrots
 )
 
 Booking.create!(
-  quantity: 40, collect_date: Date.today + 2,
+  quantity: 40, collect_date: opening_day(food_bank, Date.today + 2),
   message: "Nous apporterons une glacière.", user: shelter, post: yogurts
 )
 
 Booking.create!(
-  quantity: 30, collect_date: Date.today + 3,
+  quantity: 30, collect_date: opening_day(grocery, Date.today + 3),
   message: "Est-il possible de passer vers 11h ?", user: food_bank, post: pasta
 )
 
 # This booking takes all the available quantity
 Booking.create!(
-  quantity: 20, collect_date: Date.today + 1,
+  quantity: 20, collect_date: opening_day(restaurant, Date.today + 1),
   message: "Nous prenons tout le lot, merci !", user: shelter, post: bread
 )
 
