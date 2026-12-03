@@ -43,11 +43,11 @@ RSpec.describe "Bookings", type: :request do
       expect(Booking.last).to have_attributes(post: apples, quantity: 5, message: "Vers 11h", done: false)
     end
 
-    it "redirects to the post with a success message" do
+    it "redirects to the confirmation page with a success message" do
       create_booking
-      expect(response).to redirect_to(post_path(apples))
+      expect(response).to redirect_to(booking_confirmation_path(Booking.last))
       follow_redirect!
-      expect(response.body).to include("Votre réservation a bien été enregistrée.", "7 kg disponibles")
+      expect(response.body).to include("Votre réservation a bien été enregistrée.", "C'est réservé !", "5 kg réservés")
     end
 
     it "ignores the user_id and done params" do

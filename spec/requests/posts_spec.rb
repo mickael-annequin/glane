@@ -24,7 +24,7 @@ RSpec.describe "Posts", type: :request do
 
     it "displays the form" do
       get new_post_path
-      expect(response.body).to include("Publier un surplus")
+      expect(response.body).to include("Publier un don")
     end
 
     it "creates a post for the current user" do
@@ -66,8 +66,11 @@ RSpec.describe "Posts", type: :request do
 
       it "displays the post with a link to its page" do
         get posts_path
-        expect(response.body).to include("Pommes", "🍇 Fruits et légumes", "12 kg disponibles", post_path(apples))
-        expect(response.body).to include("Avant le #{I18n.l(apples.limit_date, format: :short, locale: :fr)}")
+        date = I18n.l(apples.limit_date, format: :short, locale: :fr)
+        # squish turns the line breaks and spaces of the HTML into single spaces
+        expect(response.body.squish).to include("Pommes · 12 kg disponibles", post_path(apples), "À récupérer avant le #{date}")
+        # The category carousel shows every category, so we look inside the card only
+        assert_select ".surplus-card-category", text: "Fruits et légumes"
       end
 
       it "hides an expired post" do
