@@ -156,6 +156,36 @@ RSpec.describe "Posts", type: :request do
         get posts_path
         expect(response.body).to include(%(href="#{my_posts_posts_path}"))
       end
+
+      it "shows the En cours and Terminés tabs" do
+        get my_posts_posts_path
+        expect(response.body).to include("En cours", "Terminés")
+      end
+
+      it "shows a post without booking only in the En cours tab" do
+        get my_posts_posts_path
+        expect(response.body).to include("Pas encore de réservation", "Aucun don terminé")
+      end
+
+      it "shows a booking waiting to be collected with its button" do
+        apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
+        get my_posts_posts_path
+        expect(response.body).to include("Marquer retiré")
+      end
+
+      it "shows a partly collected post in both tabs with its stock" do
+        apples.bookings.create!(user: other_user, quantity: 6, collect_date: Date.current, done: true)
+        apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
+        get my_posts_posts_path
+        expect(response.body).to include("Marquer retiré", "En partie retiré", "6 retirés", "4 encore disponibles")
+      end
+
+      it "shows a fully collected post as finished with who collected it" do
+        apples.bookings.create!(user: other_user, quantity: 12, collect_date: Date.current, done: true)
+        get my_posts_posts_path
+        expect(response.body).to include("tout est parti", "Récupéré par #{ERB::Util.html_escape(other_user.name)}")
+        expect(response.body).to include("Aucun don en cours")
+      end
     end
   end
 

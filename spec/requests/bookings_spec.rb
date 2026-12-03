@@ -284,7 +284,7 @@ RSpec.describe "Bookings", type: :request do
 
       it "shows the button under the booking on my posts page" do
         get my_posts_posts_path
-        expect(response.body).to include("Marqué comme récupéré")
+        expect(response.body).to include("Marquer retiré")
       end
 
       it "marks the booking as collected" do
@@ -292,9 +292,9 @@ RSpec.describe "Bookings", type: :request do
         expect(booking.reload.done).to be(true)
       end
 
-      it "redirects to the posts with a success message" do
+      it "redirects to my posts with a success message" do
         patch mark_as_done_booking_path(booking)
-        expect(response).to redirect_to(posts_path)
+        expect(response).to redirect_to(my_posts_posts_path)
         expect(flash[:notice]).to eq("Reservation bien récupérée")
       end
     end

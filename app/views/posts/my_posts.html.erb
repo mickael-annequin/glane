@@ -18,10 +18,10 @@
 
   <div class="tab-content">
     <div class="tab-pane fade show active" id="ongoing" role="tabpanel">
-      <%= render "my_posts_list", posts: @ongoing_posts, empty_message: "Aucun don en cours" %>
+      <%= render "my_posts_list", posts: @ongoing_posts, finished: false, empty_message: "Aucun don en cours" %>
     </div>
     <div class="tab-pane fade" id="finished" role="tabpanel">
-      <%= render "my_posts_list", posts: @finished_posts, empty_message: "Aucun don terminé" %>
+      <%= render "my_posts_list", posts: @finished_posts, finished: true, empty_message: "Aucun don terminé" %>
     </div>
   </div>
 </div>
