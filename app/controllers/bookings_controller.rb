@@ -1,10 +1,10 @@
 class BookingsController < ApplicationController
   # Only the form needs a post: the list of my bookings has no post in its URL
-  before_action :set_post, only: [:new, :create]
-  before_action :check_post_can_be_booked, only: [:new, :create]
+  before_action :set_post, only: %i[new create]
+  before_action :check_post_can_be_booked, only: %i[new create]
   # Only look in my own bookings: someone else's booking gives a 404
-  before_action :set_booking, only: [:show, :edit, :update, :destroy]
-  before_action :check_booking_can_change, only: [:edit, :update, :destroy]
+  before_action :set_booking, only: %i[show edit update destroy]
+  before_action :check_booking_can_change, only: %i[edit update destroy]
 
   def index
     bookings = current_user.bookings.includes(post: :user).order(:collect_date)
@@ -48,6 +48,12 @@ class BookingsController < ApplicationController
   def destroy
     @booking.destroy
     redirect_to bookings_path, notice: "Votre réservation a bien été annulée.", status: :see_other
+  end
+
+  def mark_as_done
+    @booking = Booking.find(params[:id])
+    @booking.update(done: true)
+    redirect_to posts_path, notice: "Reservation bien récupérée"
   end
 
   private
