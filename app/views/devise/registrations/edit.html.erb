@@ -26,9 +26,17 @@
             <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
           </div>
 
+
           <div class="mb-4">
-            <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
-                        input_html: { rows: 4, placeholder: "Ex : Lun–Ven 9h–18h, Sam 9h–12h" } %>
+            <%= f.input :opening_days, label: "Jours d'ouverture", as: :check_boxes,
+                        collection: User::OPENING_DAYS,
+                        include_hidden: false %>
+          </div>
+
+
+          <div class="mb-4">
+            <%= f.input :opening, label: "Horaires d'ouverture", as: :string,
+                        input_html: { rows: 4, placeholder: "Ex : 9h - 12h / 14h - 18h" } %>
           </div>
 
 

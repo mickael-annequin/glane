@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   protected
 
   def configure_permitted_parameters
-    structure_keys = %i[name address phone opening]
+    structure_keys = %i[name address phone opening] + [{ opening_days: [] }]
     devise_parameter_sanitizer.permit(:sign_up, keys: structure_keys)
     devise_parameter_sanitizer.permit(:account_update, keys: structure_keys)
   end

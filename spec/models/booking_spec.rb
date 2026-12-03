@@ -66,4 +66,21 @@ RSpec.describe Booking, type: :model do
     booking.collect_date = post.limit_date + 1
     expect(booking).not_to be_valid
   end
+
+  it "is valid when the collect_date is an opening day of the donor" do
+    donor.update!(opening_days: [booking.collect_date.wday])
+    expect(booking).to be_valid
+  end
+
+  it "is invalid when the collect_date is a closing day of the donor" do
+    open_day = (booking.collect_date.wday + 1) % 7
+    donor.update!(opening_days: [open_day])
+    booking.valid?
+    expect(booking.errors[:collect_date]).to include("La date est en dehors des jours d'ouverture.")
+  end
+
+  it "is valid when the donor has not ticked any opening day" do
+    donor.update!(opening_days: [])
+    expect(booking).to be_valid
+  end
 end
