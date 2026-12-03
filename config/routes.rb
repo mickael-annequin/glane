@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resources :bookings, only: [] do
     member do
       patch :mark_as_done
+      patch :mark_as_not_done
     end
   end
 
