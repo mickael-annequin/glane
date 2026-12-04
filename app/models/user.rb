@@ -14,5 +14,9 @@ class User < ApplicationRecord
   has_many :posts
   has_many :bookings
 
+  has_many :messages, dependent: :destroy
+  has_many :conversations_as_a, class_name: "Conversation", foreign_key: :user_a_id, dependent: :destroy
+  has_many :conversations_as_b, class_name: "Conversation", foreign_key: :user_b_id, dependent: :destroy
+
   validates :name, :address, :phone, presence: true
 end
