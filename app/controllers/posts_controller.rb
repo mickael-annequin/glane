@@ -6,7 +6,7 @@ class PostsController < ApplicationController
     # Only keep a category that exists: an unknown one shows every post
     @category = params[:category] if Post::CATEGORIES.include?(params[:category])
 
-    posts = Post.where(limit_date: Date.current..)
+    posts = Post.where(limit_date: Date.current..).order(:limit_date)
     posts = posts.where(category: @category) if @category
     @posts = posts.select { |post| post.available_quantity.positive? }
   end

@@ -16,8 +16,11 @@ Rails.application.routes.draw do
   resources :bookings, only: [] do
     member do
       patch :mark_as_done
+      patch :mark_as_not_done
     end
   end
+
+  resources :contacts, only: [:new, :create]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

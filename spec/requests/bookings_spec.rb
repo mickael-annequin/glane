@@ -284,7 +284,7 @@ RSpec.describe "Bookings", type: :request do
 
       it "shows the button under the booking on my posts page" do
         get my_posts_posts_path
-        expect(response.body).to include("Marquer retiré")
+        expect(response.body).to include("Donné")
       end
 
       it "marks the booking as collected" do
@@ -296,6 +296,60 @@ RSpec.describe "Bookings", type: :request do
         patch mark_as_done_booking_path(booking)
         expect(response).to redirect_to(my_posts_posts_path)
         expect(flash[:notice]).to eq("Reservation bien récupérée")
+      end
+    end
+  end
+
+  describe "marking a booking as not collected" do
+    let!(:booking) { Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples, done: true) }
+
+    it "does not change the booking when signed out" do
+      patch mark_as_not_done_booking_path(booking)
+      expect(response).to redirect_to(new_user_session_path)
+      expect(booking.reload.done).to be(true)
+    end
+
+    context "when signed in as the donor" do
+      before { sign_in donor }
+
+      it "shows the button under the collected booking on my posts page" do
+        get my_posts_posts_path
+        expect(response.body).to include("Annul. retrait")
+      end
+
+      it "marks the booking as not collected" do
+        patch mark_as_not_done_booking_path(booking)
+        expect(booking.reload.done).to be(false)
+      end
+
+      it "redirects to my posts with a success message" do
+        patch mark_as_not_done_booking_path(booking)
+        expect(response).to redirect_to(my_posts_posts_path)
+        expect(flash[:notice]).to eq("Le retrait a été annulé : la réservation est de nouveau en cours.")
+      end
+
+      it "puts a finished post back in the En cours tab" do
+        booking.update!(quantity: apples.quantity)
+        expect(apples.reload.finished?).to be(true)
+        patch mark_as_not_done_booking_path(booking)
+        expect(apples.reload.finished?).to be(false)
+        get my_posts_posts_path
+        expect(response.body).to include("Donné", "Aucun don terminé")
+      end
+    end
+
+    context "when signed in as someone else" do
+      before { sign_in user }
+
+      it "does not change the booking" do
+        patch mark_as_not_done_booking_path(booking)
+        expect(booking.reload.done).to be(true)
+      end
+
+      it "redirects to my posts with an error message" do
+        patch mark_as_not_done_booking_path(booking)
+        expect(response).to redirect_to(my_posts_posts_path)
+        expect(flash[:alert]).to eq("Vous n'êtes pas l'auteur de cette annonce.")
       end
     end
   end
