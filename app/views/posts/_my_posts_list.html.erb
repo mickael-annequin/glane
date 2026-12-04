@@ -30,7 +30,7 @@
               <i class="fa-solid fa-check"></i> <%= post.finished? ? "Terminé" : "Don en cours" %>
             </span>
           <% else %>
-            <%= link_to edit_post_path(post), class: "btn btn-sm btn-outline-primary rounded-pill" do %>
+            <%= link_to edit_post_path(post), class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2" do %>
               <i class="fa-solid fa-pen"></i> Modifier
             <% end %>
           <% end %>
@@ -54,7 +54,7 @@
                 le <%= l(booking.collect_date, format: "%-d %b", locale: :fr) %>
               </p>
               <%= button_to mark_as_not_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-outline-primary rounded-pill",
+                            class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2",
                             form: { data: { turbo_confirm: "Remettre cette réservation en attente de retrait ?" } } do %>
                 <i class="fa-solid fa-rotate-left"></i> Annul. retrait
               <% end %>
@@ -70,7 +70,7 @@
                 </p>
               </div>
               <%= button_to mark_as_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-outline-primary rounded-pill" do %>
+                            class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2" do %>
                 <i class="fa-solid fa-check"></i> Marquer retiré
               <% end %>
             </div>
