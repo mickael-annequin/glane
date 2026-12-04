@@ -3,7 +3,12 @@
 <div class="container py-4">
   <div class="row justify-content-center">
     <div class="col-12 col-md-8 col-lg-6">
-      <h1 class="h3 fw-bold mb-4">Ma structure</h1>
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <%= link_to posts_path, class: "btn btn-light border rounded-circle", aria: { label: "Retour aux annonces" } do %>
+          <i class="fa-solid fa-chevron-left"></i>
+        <% end %>
+        <h1 class="h3 fw-bold mb-0">Ma structure</h1>
+      </div>
 
       <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name),
                           html: { method: :put, class: "post-form" },
@@ -46,30 +51,25 @@
 
           <div class="mb-4">
             <%= f.input :current_password,
-                        hint: "Mettre le mot de passe actuel",
+                        label: "Mot de passe actuel",
                         required: true,
                         input_html: { autocomplete: "current-password" } %>
           </div>
 
           <div class="form-actions">
-            <%= f.button :submit, "Enregistrer les modifications", class: "btn-primary btn-lg w-100" %>
+            <%= f.button :submit, "Enregistrer les modifications", class: "btn-primary btn-lg w-100 rounded-pill" %>
           </div>
         <% end %>
 
-        <%= link_to "Changer le mot de passe", change_password_path, class: "btn btn-outline-primary btn-lg w-100 mt-3" %>
+        <%= link_to "Changer le mot de passe", change_password_path, class: "btn btn-outline-primary btn-lg w-100 mt-3 rounded-pill" %>
 
         <hr class="my-5">
 
-        <h2 class="h5 fw-bold mb-3">Supprimer mon compte</h2>
-
         <%= button_to "Supprimer mon compte", registration_path(resource_name),
                     method: :delete,
-                    class: "btn btn-outline-danger w-100",
+                    class: "btn btn-outline-danger w-100 rounded-pill",
                     data: { turbo_confirm: "Etes-vous sûre ? Cette action est définitive." } %>
 
-      <div class="mt-4 texte-center">
-        <%= link_to "Retour aux annonces", posts_path %>
-    </div>
   </div>
 </div>
 </div>
