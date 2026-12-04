@@ -30,7 +30,7 @@
               <i class="fa-solid fa-check"></i> <%= post.finished? ? "Terminé" : "Don en cours" %>
             </span>
           <% else %>
-            <%= link_to edit_post_path(post), class: "small fw-bold text-primary text-decoration-none" do %>
+            <%= link_to edit_post_path(post), class: "btn btn-sm btn-outline-primary rounded-pill" do %>
               <i class="fa-solid fa-pen"></i> Modifier
             <% end %>
           <% end %>
@@ -70,8 +70,8 @@
                 </p>
               </div>
               <%= button_to mark_as_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-link p-0 fw-bold text-primary text-decoration-none" do %>
-                <i class="fa-solid fa-check"></i> Donné
+                            class: "btn btn-sm btn-outline-primary rounded-pill" do %>
+                <i class="fa-solid fa-check"></i> Marquer retiré
               <% end %>
             </div>
           <% end %>
