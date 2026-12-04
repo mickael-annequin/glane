@@ -1,34 +1,65 @@
 <% content_for :title, "Inscription - Glane" %>
 
-<h2>Inscription</h2>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1 class="h3 fw-bold mb-4">Inscription</h1>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= f.error_notification %>
+      <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name),
+                          html: { class: "post-form" },
+                          defaults: { required: false, full_error: false }) do |f| %>
+        <%= f.error_notification message: "Merci de corriger les champs ci-dessous." %>
 
-  <div class="form-inputs">
-    <%= f.input :name, label: "Nom de la structure", required: true, autofocus: true %>
-    <%= f.input :email,
-                required: true,
-                input_html: { autocomplete: "email" } %>
-    <%= f.input :address, label: "Adresse", required: true %>
-    <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
-    <%= f.input :opening_days, label: "Jours d'ouverture", as: :check_boxes,
-                collection: User::OPENING_DAYS,
-                include_hidden: false %>
-    <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
-                input_html: { rows: 4, placeholder: "Ex : 9h - 12h / 14h - 18h" } %>
-    <%= f.input :password,
-                required: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
+        <div class="mb-4">
+          <%= f.input :name, label: "Nom de la structure", required: true, autofocus: true %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :email,
+                      required: true,
+                      input_html: { autocomplete: "email" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :address, label: "Adresse", required: true %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :phone, label: "Téléphone", required: true, input_html: { type: "tel", autocomplete: "tel" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :opening_days, label: "Jours d'ouverture", as: :check_boxes,
+                      collection: User::OPENING_DAYS,
+                      include_hidden: false %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :opening, label: "Horaires d'ouverture", as: :text,
+                      input_html: { rows: 4, placeholder: "Ex : 9h - 12h / 14h - 18h" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :password,
+                      label: "Mot de passe",
+                      required: true,
+                      hint: ("#{@minimum_password_length} caractères minimum" if @minimum_password_length),
+                      input_html: { autocomplete: "new-password" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.input :password_confirmation,
+                      label: "Confirmation du mot de passe",
+                      required: true,
+                      input_html: { autocomplete: "new-password" } %>
+        </div>
+
+        <%= f.button :submit, "S'inscrire", class: "btn-primary btn-lg w-100 rounded-pill" %>
+      <% end %>
+
+      <div class="mt-3 text-center">
+        Déjà un compte ? <%= link_to "Se connecter", new_user_session_path %>
+      </div>
+    </div>
   </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Sign up" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>
