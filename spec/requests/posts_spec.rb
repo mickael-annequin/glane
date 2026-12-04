@@ -241,6 +241,11 @@ RSpec.describe "Posts", type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it "does not show the booking follow-up to another structure" do
+        get post_path(carrots)
+        expect(response.body).not_to include("Suivi des réservations")
+      end
+
       it "shows the booking button, not the edit button" do
         get post_path(carrots)
         expect(response.body).to include(new_post_booking_path(carrots))
@@ -260,6 +265,23 @@ RSpec.describe "Posts", type: :request do
         get post_path(carrots)
         expect(response.body).to include(edit_post_path(carrots))
         expect(response.body).not_to include(new_post_booking_path(carrots))
+      end
+
+      it "shows the booking follow-up section" do
+        get post_path(carrots)
+        expect(response.body).to include("Suivi des réservations", "Aucune réservation dans cette catégorie.")
+      end
+
+      it "shows a booking waiting to be collected as Réservé" do
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current)
+        get post_path(carrots)
+        expect(response.body).to include("Le Panier Partagé", "5 kg réservés", "Réservé")
+      end
+
+      it "shows a collected booking as Récupéré" do
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current, done: true)
+        get post_path(carrots)
+        expect(response.body).to include("badge bg-success\">Récupéré")
       end
     end
   end
