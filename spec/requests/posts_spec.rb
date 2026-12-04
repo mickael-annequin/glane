@@ -85,6 +85,13 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).not_to include("Pommes")
       end
 
+      it "displays the closest limit date first" do
+        apples.update!(limit_date: Date.current + 5)
+        Post.create!(valid_params.merge(name: "Carottes", limit_date: Date.current + 1, user: user))
+        get posts_path
+        expect(response.body.index("Carottes")).to be < response.body.index("Pommes")
+      end
+
       context "with the category filter" do
         let!(:bread) { Post.create!(valid_params.merge(name: "Baguettes", category: "🥖 Boulangerie", user: user)) }
 
@@ -102,6 +109,13 @@ RSpec.describe "Posts", type: :request do
         it "displays every post when the category is unknown" do
           get posts_path(category: "Jouets")
           expect(response.body).to include("Pommes", "Baguettes")
+        end
+
+        it "displays the closest limit date first inside a category" do
+          bread.update!(limit_date: Date.current + 5)
+          Post.create!(valid_params.merge(name: "Croissants", category: "🥖 Boulangerie", limit_date: Date.current + 1, user: user))
+          get posts_path(category: "🥖 Boulangerie")
+          expect(response.body.index("Croissants")).to be < response.body.index("Baguettes")
         end
       end
     end
