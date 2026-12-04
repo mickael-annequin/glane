@@ -284,7 +284,7 @@ RSpec.describe "Bookings", type: :request do
 
       it "shows the button under the booking on my posts page" do
         get my_posts_posts_path
-        expect(response.body).to include("Donné")
+        expect(response.body).to include("Marquer retiré")
       end
 
       it "marks the booking as collected" do
@@ -334,7 +334,7 @@ RSpec.describe "Bookings", type: :request do
         patch mark_as_not_done_booking_path(booking)
         expect(apples.reload.finished?).to be(false)
         get my_posts_posts_path
-        expect(response.body).to include("Donné", "Aucun don terminé")
+        expect(response.body).to include("Marquer retiré", "Aucun don terminé")
       end
     end
 
