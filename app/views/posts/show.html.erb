@@ -58,6 +58,56 @@
             <% end %>
           </div>
         </div>
+
+        <% if donor == current_user %>
+          <h2 class="h6 fw-bold mb-3">Suivi des réservations</h2>
+
+          <% booking_groups = {
+               "Réservés" => @post.bookings.reject(&:done?),
+               "Récupérés" => @post.bookings.select(&:done?)
+             } %>
+
+          <% booking_groups.each do |title, bookings| %>
+          <div class="card mb-3">
+            <div class="card-body">
+              <h3 class="h6 fw-bold mb-3"><%= title %></h3>
+
+              <% if bookings.any? %>
+                <% bookings.each do |booking| %>
+                  <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                      <p class="fw-bold mb-1">
+                        <%= booking.user.name %>
+                      </p>
+
+                      <% if booking.done? %>
+                        <span class="badge bg-success">Récupéré</span>
+                      <% else %>
+                        <span class="badge bg-warning text-dark">Réservé</span>
+                      <% end %>
+                    </div>
+
+                    <p class="small mb-1">
+                      <%= booking.quantity %> <%= @post.unit %> réservés
+                    </p>
+
+                    <p class="small text-muted mb-0">
+                      <i class="fa-regular fa-calendar me-1"></i>
+                      Retrait prévu le
+                      <%= l(booking.collect_date, format: :with_day, locale: :fr) %>
+                    </p>
+                  </div>
+                <% end %>
+              <% else %>
+                <p class="small text-muted mb-0">
+                  Aucune réservation dans cette catégorie.
+                </p>
+              <% end %>
+            </div>
+          </div>
+          <% end %>
+        <% end %>
+
       </div>
     </div>
   </div>

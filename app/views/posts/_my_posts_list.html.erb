@@ -12,7 +12,7 @@
             <i class="fa-solid fa-basket-shopping"></i>
           </div>
           <div class="flex-grow-1">
-            <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none" %></h2>
+            <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none stretched-link" %></h2>
             <p class="small text-muted mb-0">
               <% if post.bookings.empty? %>
                 <%= post.quantity %> <%= post.unit %> · avant le <%= l(post.limit_date, format: "%-d %b", locale: :fr) %>
