@@ -1,0 +1,8 @@
+<h1>Messagerie</h1>
+
+<%= link_to "Nouveau message", new_conversation_path %>
+<ul>
+<% @conversations.each do |conversation| %>
+  <li><%= conversation.other_user(current_user).name %> <%= link_to "Accéder à la discussion", conversation_path(conversation) %></li>
+<% end %>
+</ul>
