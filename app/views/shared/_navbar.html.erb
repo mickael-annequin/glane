@@ -8,7 +8,6 @@
     <% if user_signed_in? %>
       <div class="dropdown">
         <a href="#" class="navbar-glane-menu d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
-          <%# The name is hidden on very small screens (under 576px) to leave room for the logo d-sm-inline d-none %>
           <span class="navbar-glane-username d-sm-inline-block mt-1 fst-italic small"><%= truncate(current_user.name, length: 30) %></span>
           <span class="navbar-glane-initials ms-auto"><%= current_user.initials %></span>
         </a>
