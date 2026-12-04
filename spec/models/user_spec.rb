@@ -41,4 +41,14 @@ RSpec.describe User, type: :model do
   it "is valid without opening hours" do
     expect(build_user(opening: nil)).to be_valid
   end
+
+  describe "#initials" do
+    it "returns the initials of the first two words of the structure name" do
+      expect(build_user(name: "Le Brin de blé").initials).to eq("LB")
+    end
+
+    it "uses the email when the structure has no name" do
+      expect(build_user(name: nil, email: "contact@example.com").initials).to eq("C")
+    end
+  end
 end
