@@ -54,7 +54,7 @@
                 le <%= l(booking.collect_date, format: "%-d %b", locale: :fr) %>
               </p>
               <%= button_to mark_as_not_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-link p-0 fw-bold text-primary text-decoration-none",
+                            class: "btn btn-sm btn-outline-primary rounded-pill",
                             form: { data: { turbo_confirm: "Remettre cette réservation en attente de retrait ?" } } do %>
                 <i class="fa-solid fa-rotate-left"></i> Annul. retrait
               <% end %>
