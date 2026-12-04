@@ -187,14 +187,14 @@ RSpec.describe "Posts", type: :request do
       it "shows a booking waiting to be collected with its button" do
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        expect(response.body).to include("Donné")
+        expect(response.body).to include("Marquer retiré")
       end
 
       it "shows a partly collected post in both tabs with its stock" do
         apples.bookings.create!(user: other_user, quantity: 6, collect_date: Date.current, done: true)
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        expect(response.body).to include("Donné", "Don en cours", "6 retirés", "4 disponibles")
+        expect(response.body).to include("Marquer retiré", "Don en cours", "6 retirés", "4 disponibles")
       end
 
       it "shows a fully collected post as finished with who collected it" do
