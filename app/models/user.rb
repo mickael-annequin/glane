@@ -26,4 +26,14 @@ class User < ApplicationRecord
     source = name.presence || email.split("@").first
     source.split(/[\s._-]+/).first(2).map(&:first).join.upcase
   end
+
+  def opening_day_names
+    open_days = OPENING_DAYS.select do |_name, number|
+      opening_days.include?(number)
+    end
+
+    open_days.map do |name, _number|
+      name
+    end
+  end
 end
