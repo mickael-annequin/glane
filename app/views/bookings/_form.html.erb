@@ -29,10 +29,10 @@
 
   <div class="mb-3">
     <% if post.user.opening_days.present? %>
-      <p class="d-flex gap-2 mb-0 small text-mute mb-1"><i class="fa-regular fa-calendar fa-fw mt-1"></i> Ouvert : <%= post.user.opening_day_names.to_sentence(last_word_connector: " et ") %></p>
+      <p class="d-flex gap-2 small text-muted mb-1"><i class="fa-regular fa-calendar fa-fw mt-1"></i> Ouvert : <%= post.user.opening_day_names.to_sentence(last_word_connector: " et ") %></p>
     <% end %>
     <% if post.user.opening.present? %>
-      <p class="d-flex gap-2 mb-0 small text-mute"><i class="fa-regular fa-clock fa-fw mt-1"></i> <%= post.user.opening %></p>
+      <p class="d-flex gap-2 mb-0 small text-muted"><i class="fa-regular fa-clock fa-fw mt-1"></i> <%= post.user.opening %></p>
     <% end %>
   </div>
 
