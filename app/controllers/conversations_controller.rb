@@ -1,10 +1,10 @@
 class ConversationsController < ApplicationController
   def index
-    @conversations = my_conversations
+    @conversations = Conversation.involving(current_user)
   end
 
   def show
-    @conversations = my_conversations
+    @conversations = Conversation.involving(current_user)
     @conversation = @conversations.find(params[:id])
     @message = Message.new
   end
@@ -15,7 +15,7 @@ class ConversationsController < ApplicationController
 
   def create
     other_id = conversation_params[:user_b_id]
-    existing = my_conversations.find_by(user_a_id: other_id) || my_conversations.find_by(user_b_id: other_id)
+    existing = Conversation.involving(current_user).find_by(user_a_id: other_id) || Conversation.involving(current_user).find_by(user_b_id: other_id)
     if existing
       redirect_to conversation_path(existing)
       return
@@ -31,10 +31,6 @@ class ConversationsController < ApplicationController
   end
 
   private
-
-  def my_conversations
-    Conversation.where(user_a: current_user).or(Conversation.where(user_b: current_user))
-  end
 
   def conversation_params
     params.require(:conversation).permit(:user_b_id)

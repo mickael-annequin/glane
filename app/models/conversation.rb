@@ -8,4 +8,8 @@ class Conversation < ApplicationRecord
 
     return user_a
   end
+
+  def self.involving(user)
+    where(user_a: user).or(where(user_b: user))
+  end
 end
