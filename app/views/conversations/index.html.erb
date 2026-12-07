@@ -1,0 +1,51 @@
+<% content_for :title, "Messagerie - Glane" %>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h3 fw-bold mb-0">Messagerie</h1>
+        <%= link_to new_conversation_path, class: "btn btn-primary btn-sm rounded-pill" do %>
+          <i class="fa-solid fa-pen-to-square"></i> Nouveau message
+        <% end %>
+      </div>
+
+      <% if @conversations.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% @conversations.each do |conversation| %>
+            <% other = conversation.other_user(current_user) %>
+            <% last_message = conversation.messages.last %>
+            <div class="card booking-card">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="conversation-avatar"><%= other.name.first.upcase %></div>
+                <div class="flex-grow-1 overflow-hidden">
+                  <div class="d-flex justify-content-between align-items-baseline gap-2">
+                    <h2 class="h6 fw-bold mb-0 text-truncate"><%= other.name %></h2>
+                    <% if last_message %>
+                      <span class="message-time flex-shrink-0"><%= last_message.created_at.strftime("%d/%m %H:%M") %></span>
+                    <% end %>
+                  </div>
+                  <p class="small text-muted mb-0 text-truncate">
+                    <% if last_message %>
+                      <%= "Vous : " if last_message.user == current_user %><%= last_message.content %>
+                    <% else %>
+                      Pas encore de message
+                    <% end %>
+                  </p>
+                  <%= link_to "", conversation_path(conversation), class: "stretched-link", "aria-label": "Ouvrir la conversation avec #{other.name}" %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-5">
+          <div class="conversation-avatar conversation-avatar--large mx-auto mb-3"><i class="fa-regular fa-envelope"></i></div>
+          <p class="fw-bold mb-1">Aucune conversation</p>
+          <p class="small text-muted">Écrivez à une structure pour organiser un don ou un retrait.</p>
+          <%= link_to "Démarrer une conversation", new_conversation_path, class: "btn btn-primary rounded-pill" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
