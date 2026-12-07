@@ -1,0 +1,5 @@
+meta_product_name: "Glane"
+meta_title: "Glane - Partagez vos excédents alimentaires entre structures solidaires"
+meta_description: "Glane permet aux associations, foyers et entreprises de l'économie sociale et solidaire de gérer leur stock de dons grâce aux échanges entre acteurs solidaires."
+meta_image: "cover.png" # should exist in `app/assets/images/`
+# twitter_account: "@product_twitter_account" # required for Twitter Cards
