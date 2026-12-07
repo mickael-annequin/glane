@@ -51,4 +51,26 @@ RSpec.describe User, type: :model do
       expect(build_user(name: nil, email: "contact@example.com").initials).to eq("C")
     end
   end
+
+  describe "#opening_day_names" do
+    it "returns the names of the checked days" do
+      user = build_user(opening_days: [1, 3, 6])
+      expect(user.opening_day_names).to eq(["Lundi", "Mercredi", "Samedi"])
+    end
+
+    it "returns the days from Monday to Sunday even when opening_days is unordered" do
+      user = build_user(opening_days: [6, 1, 3])
+      expect(user.opening_day_names).to eq(["Lundi", "Mercredi", "Samedi"])
+    end
+
+    it "puts Sunday last" do
+      user = build_user(opening_days: [0, 1])
+      expect(user.opening_day_names).to eq(["Lundi", "Dimanche"])
+    end
+
+    it "returns an empty list when no day is checked" do
+      user = build_user(opening_days: [])
+      expect(user.opening_day_names).to eq([])
+    end
+  end
 end
