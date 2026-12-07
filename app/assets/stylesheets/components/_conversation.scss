@@ -1,0 +1,100 @@
+// Messaging: conversations list and chat bubbles
+
+// Round badge with the first letter of the other organisation
+.conversation-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba($mauve, 0.25);
+  color: $violet;
+  font-weight: 700;
+}
+
+.conversation-avatar--large {
+  width: 56px;
+  height: 56px;
+  font-size: 20px;
+}
+
+.message-time {
+  font-size: 11px;
+  color: $olive;
+}
+
+// List of messages
+.conversation-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 72px; // room for the fixed reply bar, so it never hides the last message
+}
+
+// One message: bubble + time below it
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+}
+
+.message-bubble {
+  padding: 8px 14px;
+  border-radius: 18px;
+  white-space: pre-line; // keep the line breaks typed by the user
+  overflow-wrap: anywhere;
+}
+
+// My messages: on the right, violet
+.message--mine {
+  align-self: flex-end;
+  align-items: flex-end;
+
+  .message-bubble {
+    background: $violet;
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+}
+
+// Messages from the other organisation: on the left, white
+.message--theirs {
+  align-self: flex-start;
+  align-items: flex-start;
+
+  .message-bubble {
+    background: white;
+    border: 1px solid rgba($olive, 0.15);
+    border-bottom-left-radius: 4px;
+  }
+}
+
+// Reply bar, always at the bottom of the screen, just above the bottom navbar
+.conversation-reply {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(60px + env(safe-area-inset-bottom)); // height of the bottom navbar
+  z-index: 1020; // under the bottom navbar (1030)
+  padding: 8px 0;
+  background: $light-mauve;
+  border-top: 1px solid rgba($olive, 0.15);
+
+  .form-control {
+    resize: none;
+    border-radius: 20px;
+  }
+
+  // simple_form adds a margin under the field: remove it to align with the button
+  .mb-3 {
+    margin-bottom: 0 !important;
+  }
+}
+
+.conversation-send {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+}

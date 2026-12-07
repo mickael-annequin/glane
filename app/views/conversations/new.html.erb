@@ -1,6 +1,24 @@
-<h1>Nouvelle conversation</h1>
+<% content_for :title, "Nouveau message - Glane" %>
 
-<%= simple_form_for @conversation do |f| %>
-  <%= f.association :user_b, collection: User.where.not(id: current_user.id), label: "Structure" %>
-  <%= f.button :submit, "Demarrer la conversation" %>
-<% end %>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <%= link_to conversations_path, class: "btn btn-light border rounded-circle", aria: { label: "Retour à la messagerie" } do %>
+          <i class="fa-solid fa-chevron-left"></i>
+        <% end %>
+        <h1 class="h6 fw-bold mb-0">Nouveau message</h1>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body">
+          <%= simple_form_for @conversation, html: { class: "post-form" } do |f| %>
+            <%= f.association :user_b, collection: User.where.not(id: current_user.id),
+                                       label: "Structure", prompt: "Choisir une structure" %>
+            <%= f.button :submit, "Démarrer la conversation", class: "btn-primary btn-lg w-100" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

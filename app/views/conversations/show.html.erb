@@ -1,12 +1,51 @@
-<h1>Conversation avec <%= @conversation.other_user(current_user).name %></h1>
+<% content_for :title, "Messagerie - Glane" %>
+<% other = @conversation.other_user(current_user) %>
 
-<% @conversation.messages.each do |message| %>
-  <p>
-    <strong><%= message.user.name %></strong> : <%= message.content %>
-  </p>
-<% end %>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <%= link_to conversations_path, class: "btn btn-light border rounded-circle", aria: { label: "Retour à la messagerie" } do %>
+          <i class="fa-solid fa-chevron-left"></i>
+        <% end %>
+        <div class="conversation-avatar"><%= other.name.first.upcase %></div>
+        <div class="overflow-hidden">
+          <h1 class="h6 fw-bold mb-0 text-truncate"><%= other.name %></h1>
+          <p class="small text-muted mb-0"><%= city(other.address) %></p>
+        </div>
+      </div>
 
-<%= simple_form_for [@conversation, @message] do |f| %>
-  <%= f.input :content, as: :text, label: "Votre message" %>
-  <%= f.button :submit, "Envoyer le message" %>
-<% end %>
+      <div class="conversation-thread">
+        <% @conversation.messages.each do |message| %>
+          <% mine = message.user == current_user %>
+          <div class="message <%= mine ? 'message--mine' : 'message--theirs' %>">
+            <div class="message-bubble"><%= message.content %></div>
+            <span class="message-time"><%= message.created_at.strftime("%d/%m %H:%M") %></span>
+          </div>
+        <% end %>
+
+        <% if @conversation.messages.empty? %>
+          <p class="small text-muted text-center py-4 mb-0">Envoyez le premier message à <%= other.name %>.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Fixed at the bottom of the screen, just above the bottom navbar %>
+<div class="conversation-reply">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <%= simple_form_for [@conversation, @message], html: { class: "post-form d-flex align-items-start gap-2" } do |f| %>
+          <%= f.input :content, as: :text, label: false,
+                                wrapper_html: { class: "flex-grow-1" },
+                                input_html: { rows: 1, placeholder: "Écrire un message…" } %>
+          <%= f.button :button, class: "btn-primary rounded-circle conversation-send", "aria-label": "Envoyer le message" do %>
+            <i class="fa-solid fa-paper-plane"></i>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
