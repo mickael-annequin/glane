@@ -73,4 +73,19 @@ RSpec.describe User, type: :model do
       expect(user.opening_day_names).to eq([])
     end
   end
+
+  describe "geocoding" do
+    it "gets coordinates from the address when saved" do
+      user = build_user
+      user.save!
+      expect([user.latitude, user.longitude]).to eq([48.8566, 2.3522])
+    end
+
+    it "does not call the geocoder again when the address does not change" do
+      user = build_user
+      user.save!
+      expect(user).not_to receive(:geocode)
+      user.update!(phone: "0607080910")
+    end
+  end
 end

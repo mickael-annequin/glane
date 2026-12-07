@@ -17,6 +17,7 @@
 
         <p class="surplus-card-location">
           📍 <%= post.user.name %>
+          <% if distance_label(post) %> · <%= distance_label(post) %><% end %>
         </p>
 
         <span class="surplus-card-date">

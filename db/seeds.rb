@@ -58,7 +58,7 @@ farm = User.create!(
   email: "jardins@example.com",
   password: password,
   name: "Les Jardins Solidaires",
-  address: "3 chemin du Moulin, 69120 Vaulx-en-Velin",
+  address: "2 rue Émile Zola, 69120 Vaulx-en-Velin",
   phone: "04 00 00 00 05",
   opening: "8h-13h",
   opening_days: [1, 2, 3, 4, 5, 6]
