@@ -1,0 +1,12 @@
+<h1>Conversation avec <%= @conversation.other_user(current_user).name %></h1>
+
+<% @conversation.messages.each do |message| %>
+  <p>
+    <strong><%= message.user.name %></strong> : <%= message.content %>
+  </p>
+<% end %>
+
+<%= simple_form_for [@conversation, @message] do |f| %>
+  <%= f.input :content, as: :text, label: "Votre message" %>
+  <%= f.button :submit, "Envoyer le message" %>
+<% end %>

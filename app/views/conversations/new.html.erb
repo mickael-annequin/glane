@@ -1,0 +1,6 @@
+<h1>Nouvelle conversation</h1>
+
+<%= simple_form_for @conversation do |f| %>
+  <%= f.association :user_b, collection: User.where.not(id: current_user.id), label: "Structure" %>
+  <%= f.button :submit, "Demarrer la conversation" %>
+<% end %>

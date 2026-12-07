@@ -6,6 +6,7 @@ class ConversationsController < ApplicationController
   def show
     @conversations = my_conversations
     @conversation = @conversations.find(params[:id])
+    @message = Message.new
   end
 
   def new
