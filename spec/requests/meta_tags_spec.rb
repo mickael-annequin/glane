@@ -24,6 +24,10 @@ RSpec.describe "Meta tags", type: :request do
     assert_select "title", DEFAULT_META["meta_title"]
   end
 
+  it "uses the Glane favicon" do
+    assert_select "link[rel=icon][href*='favicon']"
+  end
+
   it "has no Twitter account tag" do
     assert_select "meta[name='twitter:site']", count: 0
   end
