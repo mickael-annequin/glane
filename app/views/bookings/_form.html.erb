@@ -28,6 +28,15 @@
   </div>
 
   <div class="mb-3">
+    <% if post.user.opening_days.present? %>
+      <p class="d-flex gap-2 mb-0 small text-mute mb-1"><i class="fa-regular fa-calendar fa-fw mt-1"></i> Ouvert : <%= post.user.opening_day_names.to_sentence(last_word_connector: " et ") %></p>
+    <% end %>
+    <% if post.user.opening.present? %>
+      <p class="d-flex gap-2 mb-0 small text-mute"><i class="fa-regular fa-clock fa-fw mt-1"></i> <%= post.user.opening %></p>
+    <% end %>
+  </div>
+
+  <div class="mb-3">
     <%= f.input :collect_date, as: :string, label: "Date de retrait",
                 input_html: { type: "date", min: Date.current, max: post.limit_date } %>
     <%= render "posts/field_error", post: booking, attribute: :collect_date %>
