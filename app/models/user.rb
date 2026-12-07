@@ -20,6 +20,10 @@ class User < ApplicationRecord
 
   validates :name, :address, :phone, presence: true
 
+  # Turns the address into latitude/longitude with Mapbox, only when the address changes
+  geocoded_by :address
+  after_validation :geocode, if: :will_save_change_to_address?
+
   # For the navbar avatar: "Le Brin de blé" => "LB" (falls back to the email: "contact@..." => "C")
   # The variable must not be called "name": it would hide the name attribute
   def initials

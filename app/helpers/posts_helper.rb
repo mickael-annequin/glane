@@ -7,6 +7,20 @@ module PostsHelper
     "#{quantity} #{post.unit.delete_suffix('s')} disponible"
   end
 
+  # Distance from my structure to the donor: "à 3,2 km", "à 800 m"
+  # nil for my own post, or when an address could not be located
+  def distance_label(post)
+    donor = post.user
+    return if donor == current_user
+    return unless current_user&.geocoded? && donor.geocoded?
+
+    km = current_user.distance_to(donor)
+    return "à moins de 100 m" if km < 0.1
+    return "à #{(km * 1000).round(-2).to_i} m" if km < 1
+
+    "à #{km.round(1).to_s.tr('.', ',')} km"
+  end
+
   # "Les Jardins Solidaires" => "LJ"
   def initials(name)
     name.split.first(2).map(&:first).join.upcase

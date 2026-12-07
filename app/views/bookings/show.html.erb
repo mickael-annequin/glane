@@ -43,6 +43,9 @@
               <li><i class="fa-regular fa-clock fa-fw"></i> <%= donor.opening %></li>
             <% end %>
             <li><i class="fa-solid fa-location-dot fa-fw"></i> <%= donor.address %></li>
+            <% if distance_label(post) %>
+              <li><i class="fa-solid fa-route fa-fw"></i> <%= distance_label(post) %> de votre structure</li>
+            <% end %>
             <li><i class="fa-solid fa-phone fa-fw"></i> <%= donor.phone %></li>
             <% if @booking.message.present? %>
               <li><i class="fa-regular fa-comment fa-fw"></i> « <%= @booking.message %> »</li>
