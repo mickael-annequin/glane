@@ -1,8 +1,8 @@
 // Category filter on the posts page: white pills, the selected one in violet (Figma prototype)
 .category-carousel {
   .category-carousel-scroll {
-    scrollbar-width: thin;
-    padding-bottom: 4px;
+    scrollbar-width: none;
+    padding-bottom: 0px;
   }
 
   // Every button has the same height: the flex row stretches "Tout" to the height of the others
