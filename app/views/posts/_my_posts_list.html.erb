@@ -12,7 +12,7 @@
             <i class="fa-solid fa-basket-shopping"></i>
           </div>
           <div class="flex-grow-1">
-            <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none" %></h2>
+            <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none stretched-link" %></h2>
             <p class="small text-muted mb-0">
               <% if post.bookings.empty? %>
                 <%= post.quantity %> <%= post.unit %> · avant le <%= l(post.limit_date, format: "%-d %b", locale: :fr) %>
@@ -30,7 +30,7 @@
               <i class="fa-solid fa-check"></i> <%= post.finished? ? "Terminé" : "Don en cours" %>
             </span>
           <% else %>
-            <%= link_to edit_post_path(post), class: "small fw-bold text-primary text-decoration-none" do %>
+            <%= link_to edit_post_path(post), class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2" do %>
               <i class="fa-solid fa-pen"></i> Modifier
             <% end %>
           <% end %>
@@ -54,7 +54,7 @@
                 le <%= l(booking.collect_date, format: "%-d %b", locale: :fr) %>
               </p>
               <%= button_to mark_as_not_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-link p-0 fw-bold text-primary text-decoration-none",
+                            class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2",
                             form: { data: { turbo_confirm: "Remettre cette réservation en attente de retrait ?" } } do %>
                 <i class="fa-solid fa-rotate-left"></i> Annul. retrait
               <% end %>
@@ -70,8 +70,8 @@
                 </p>
               </div>
               <%= button_to mark_as_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-link p-0 fw-bold text-primary text-decoration-none" do %>
-                <i class="fa-solid fa-check"></i> Donné
+                            class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2" do %>
+                <i class="fa-solid fa-check"></i> Marquer retiré
               <% end %>
             </div>
           <% end %>

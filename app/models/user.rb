@@ -19,4 +19,11 @@ class User < ApplicationRecord
   has_many :conversations_as_b, class_name: "Conversation", foreign_key: :user_b_id, dependent: :destroy
 
   validates :name, :address, :phone, presence: true
+
+  # For the navbar avatar: "Le Brin de blé" => "LB" (falls back to the email: "contact@..." => "C")
+  # The variable must not be called "name": it would hide the name attribute
+  def initials
+    source = name.presence || email.split("@").first
+    source.split(/[\s._-]+/).first(2).map(&:first).join.upcase
+  end
 end

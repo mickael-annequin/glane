@@ -2,6 +2,7 @@
 .navbar-glane {
   background: white;
   border-bottom: 1px solid rgba($olive, 0.15);
+  padding-top: 15px;
 }
 
 .navbar-glane-logo {
@@ -22,6 +23,25 @@
 }
 
 .navbar-glane-menu {
+  text-decoration: none; // no underline under the initials
+}
+
+.navbar-glane-username {
   color: $violet;
-  font-size: 28px;
+  font-weight: 700;
+}
+
+// Account avatar, as in the Figma: same square as the logo, light mauve with violet initials
+.navbar-glane-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba($mauve, 0.2);
+  color: $violet;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
