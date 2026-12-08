@@ -328,7 +328,12 @@ RSpec.describe "Bookings", type: :request do
       it "redirects to my posts with a success message" do
         patch mark_as_done_booking_path(booking)
         expect(response).to redirect_to(my_posts_posts_path)
-        expect(flash[:notice]).to eq("Reservation bien récupérée")
+        expect(flash[:notice]).to eq("Réservation marquée comme récupérée.")
+      end
+
+      it "goes back to the post page when clicked from there" do
+        patch mark_as_done_booking_path(booking), headers: { "HTTP_REFERER" => "http://www.example.com#{post_path(apples)}" }
+        expect(response).to redirect_to(post_path(apples))
       end
     end
   end
@@ -358,7 +363,7 @@ RSpec.describe "Bookings", type: :request do
       it "redirects to my posts with a success message" do
         patch mark_as_not_done_booking_path(booking)
         expect(response).to redirect_to(my_posts_posts_path)
-        expect(flash[:notice]).to eq("Le retrait a été annulé : la réservation est de nouveau en cours.")
+        expect(flash[:notice]).to eq("Récupération annulée.")
       end
 
       it "puts a finished post back in the En cours tab" do
@@ -382,7 +387,7 @@ RSpec.describe "Bookings", type: :request do
       it "redirects to my posts with an error message" do
         patch mark_as_not_done_booking_path(booking)
         expect(response).to redirect_to(my_posts_posts_path)
-        expect(flash[:alert]).to eq("Vous n'êtes pas l'auteur de cette annonce.")
+        expect(flash[:alert]).to eq("Action non autorisée.")
       end
     end
   end
