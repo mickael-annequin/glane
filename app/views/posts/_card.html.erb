@@ -24,6 +24,11 @@
           ◷ À récupérer avant le
           <%= l(post.limit_date, format: :short, locale: :fr) %>
         </span>
+
+        <% if post.urgent? %>
+          <span class="badge rounded-pill border border-danger text-danger">Urgent</span>
+        <% end %>
+
       </div>
 
       <%= link_to "", post_path(post),
