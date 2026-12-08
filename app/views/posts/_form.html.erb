@@ -29,10 +29,29 @@
   </fieldset>
 
   <div class="row mb-3">
-    <div class="col-8">
-      <%= f.input :quantity, label: "Quantité", input_html: { min: 1, step: 1 } %>
+      <div class="col-8">
+      <% if post.persisted? %>
+        <div data-controller="quantity">
+          <%= f.label :quantity, "Quantité", class: "form-label" %>
+          <div class="input-group">
+<button type="button" class="btn btn-primary fw-bold"
+        data-action="pointerdown->quantity#startDecrement pointerup->quantity#stopHold pointercancel->quantity#stopHold pointerleave->quantity#stopHold">−</button>
+            <%= f.input_field :quantity,
+                              class: "form-control text-center fw-bold",
+                              min: 1,
+                              max: 999999,
+                              step: 1,
+                              data: { quantity_target: "input" } %>
+<button type="button" class="btn btn-primary fw-bold"
+        data-action="pointerdown->quantity#startIncrement pointerup->quantity#stopHold pointercancel->quantity#stopHold pointerleave->quantity#stopHold">+</button>
+          </div>
+        </div>
+      <% else %>
+        <%= f.input :quantity, label: "Quantité", input_html: { min: 1, step: 1 } %>
+      <% end %>
       <%= render "posts/field_error", post: post, attribute: :quantity %>
     </div>
+
     <div class="col-4">
       <%= f.input :unit, label: "Unité", collection: Post::UNITS, include_blank: false %>
       <%= render "posts/field_error", post: post, attribute: :unit %>
