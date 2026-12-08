@@ -1,0 +1,20 @@
+// flatpickr calendar (booking form) in the "Iris garden" colours
+
+// The day the user picked
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+  background: $violet;
+  border-color: $violet;
+}
+
+// Today
+.flatpickr-day.today {
+  border-color: $mauve;
+}
+
+// Closed days and dates out of range: clearly greyed and crossed out
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+  color: rgba($gray, 0.25);
+  text-decoration: line-through;
+}

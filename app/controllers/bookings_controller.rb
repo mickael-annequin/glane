@@ -50,20 +50,25 @@ class BookingsController < ApplicationController
     @booking.destroy
     redirect_to bookings_path, notice: "Votre réservation a bien été annulée.", status: :see_other
   end
-
   def mark_as_done
     @booking = Booking.find(params[:id])
-    @booking.update(done: true)
-    redirect_to my_posts_posts_path, notice: "Reservation bien récupérée"
+
+    if @booking.post.user == current_user
+      @booking.update(done: true)
+      redirect_to post_path(@booking.post), notice: "Réservation marquée comme récupérée."
+    else
+      redirect_to posts_path, alert: "Action non autorisée."
+    end
   end
 
   def mark_as_not_done
     @booking = Booking.find(params[:id])
+
     if @booking.post.user == current_user
       @booking.update(done: false)
-      redirect_to my_posts_posts_path, notice: "Le retrait a été annulé : la réservation est de nouveau en cours."
+      redirect_to post_path(@booking.post), notice: "Récupération annulée."
     else
-      redirect_to my_posts_posts_path, alert: "Vous n'êtes pas l'auteur de cette annonce."
+      redirect_to posts_path, alert: "Action non autorisée."
     end
   end
 

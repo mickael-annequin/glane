@@ -70,3 +70,7 @@ RSpec.configure do |config|
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 end
+
+# Never call Mapbox in tests: every address gets the same fake coordinates (Paris)
+Geocoder.configure(lookup: :test, ip_lookup: :test)
+Geocoder::Lookup::Test.set_default_stub([{ "coordinates" => [48.8566, 2.3522] }])

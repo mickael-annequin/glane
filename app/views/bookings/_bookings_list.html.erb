@@ -12,6 +12,8 @@
               <p class="small text-muted mb-1">
                 <i class="fa-solid fa-location-dot"></i>
                 <%= post.user.name %> · <%= city(post.user.address) %>
+                <%# Distance only for upcoming bookings (not collected yet) %>
+                <% if !booking.done && distance_label(post) %> · <%= distance_label(post) %><% end %>
               </p>
               <span class="booking-card-badge">
                 <i class="fa-regular fa-calendar"></i> <%= collect_label(booking) %>

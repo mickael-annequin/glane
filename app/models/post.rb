@@ -32,6 +32,12 @@ class Post < ApplicationRecord
     available_quantity.zero? && bookings.all? { |booking| booking.done }
   end
 
+  def urgent?
+    return true if limit_date < Date.current + 4
+
+    return false
+  end
+
   def collected_quantity
     bookings.select { |booking| booking.done }.sum { |booking| booking.quantity }
   end
