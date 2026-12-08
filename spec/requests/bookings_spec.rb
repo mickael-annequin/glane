@@ -31,7 +31,8 @@ RSpec.describe "Bookings", type: :request do
 
     it "displays the form" do
       get new_post_booking_path(apples)
-      expect(response.body).to include("Réserver ce surplus", "sur 12 kg disponibles")
+      assert_select "h1", "Réserver"
+      expect(response.body).to include("sur 12 kg disponibles")
     end
 
     it "creates a booking for the current user" do
