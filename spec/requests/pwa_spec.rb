@@ -15,6 +15,13 @@ RSpec.describe "PWA", type: :request do
     assert_select "link[rel=manifest][href=?]", "/manifest.json"
   end
 
+  it "links the iPhone and browser tab icons" do
+    get new_user_session_path
+    assert_select "link[rel=apple-touch-icon][sizes='180x180'][href*='icons/apple-touch-icon']"
+    assert_select "link[rel=icon][sizes='32x32'][href*='icons/favicon-32x32']"
+    assert_select "link[rel=icon][sizes='16x16'][href*='icons/favicon-16x16']"
+  end
+
   it "uses a short name for the iPhone home screen" do
     get new_user_session_path
     assert_select "meta[name='apple-mobile-web-app-title'][content=?]", "Glane"

@@ -33,7 +33,7 @@
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <%= favicon_link_tag %>
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= render "shared/ios_pwa_links" %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
