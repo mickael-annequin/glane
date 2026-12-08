@@ -36,7 +36,10 @@
   </div>
 
   <div class="mb-3">
-    <%= f.input :limit_date, as: :string, label: "À récupérer avant le", input_html: { type: "date" } %>
+    <%# Calendar: the closed days of our own structure are greyed out (shared with the booking form) %>
+    <%= f.input :limit_date, as: :string, label: "À récupérer avant le",
+                input_html: { data: { controller: "datepicker",
+                                      datepicker_opening_days_value: current_user.opening_days.to_json } } %>
     <%= render "posts/field_error", post: post, attribute: :limit_date %>
   </div>
 

@@ -35,6 +35,9 @@
     <%= favicon_link_tag %>
     <%= render "shared/ios_pwa_links" %>
 
+    <%# Calendar used in the booking form (before our CSS, so we can override its colours) %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
