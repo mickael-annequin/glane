@@ -42,6 +42,27 @@ RSpec.describe "Posts", type: :request do
       expect(Post.last.user).to eq(user)
     end
 
+    it "displays the camera button to add a photo" do
+      get new_post_path
+      expect(response.body).to include(%(for="post_photo"), "fa-camera")
+    end
+
+    it "lets the photo go down next to the name label when the form has no error" do
+      get new_post_path
+      assert_select ".photo-button.photo-button-overlap"
+    end
+
+    it "keeps the photo above the form when it has errors, so the red alert stays visible" do
+      post posts_path, params: { post: valid_params.merge(name: "") }
+      assert_select ".photo-button"
+      assert_select ".photo-button-overlap", count: 0
+    end
+
+    it "creates a post with a photo" do
+      post posts_path, params: { post: valid_params.merge(photo: fixture_file_upload("photo.png", "image/png")) }
+      expect(Post.last.photo).to be_attached
+    end
+
     it "does not create an invalid post" do
       expect { post posts_path, params: { post: valid_params.merge(name: "") } }.not_to change(Post, :count)
     end
@@ -71,6 +92,24 @@ RSpec.describe "Posts", type: :request do
         expect(response.body.squish).to include("Pommes · 12 kg disponibles", post_path(apples), "À récupérer avant le #{date}")
         # The category carousel shows every category, so we look inside the card only
         assert_select ".surplus-card-category", text: "Fruits et légumes"
+      end
+
+      it "displays the category emoji on a card without photo" do
+        get posts_path
+        assert_select ".surplus-card-icon", text: "🍇"
+      end
+
+      context "when the post has a photo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "displays the photo on the card instead of the emoji" do
+          apples.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get posts_path
+          assert_select ".surplus-card-icon img[src*='#{apples.photo.key}']"
+          assert_select ".surplus-card-icon", text: ""
+        end
       end
 
       it "hides an expired post" do
@@ -138,6 +177,24 @@ RSpec.describe "Posts", type: :request do
       it "displays the user's post with a link to its page" do
         get my_posts_posts_path
         expect(response.body).to include("Mes dons", "Pommes", post_path(apples))
+      end
+
+      it "shows the basket icon when the post has no photo" do
+        get my_posts_posts_path
+        assert_select ".booking-card .booking-card-icon .fa-basket-shopping"
+      end
+
+      context "when the post has a photo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "shows the photo instead of the basket icon" do
+          apples.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get my_posts_posts_path
+          assert_select ".booking-card .booking-card-icon img[src*='#{apples.photo.key}']"
+          assert_select ".booking-card .fa-basket-shopping", count: 0
+        end
       end
 
       it "lists the bookings of each post" do
@@ -244,6 +301,35 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).to include(%(href="#{posts_path}"))
       end
 
+      it "displays the basket icon when the post has no photo" do
+        get post_path(carrots)
+        expect(response.body).to include("fa-basket-shopping")
+      end
+
+      context "when the post has a photo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "displays the photo" do
+          carrots.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get post_path(carrots)
+          expect(response.body).to include(carrots.photo.key, %(alt="Carottes"))
+        end
+
+        it "opens the photo bigger in a modal when it is clicked" do
+          carrots.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get post_path(carrots)
+          assert_select "button[data-bs-target='#photo-modal'] img[src*='#{carrots.photo.key}']"
+          assert_select "#photo-modal img.post-show-photo-big[src*='#{carrots.photo.key}']"
+        end
+      end
+
+      it "has no photo modal when the post has no photo" do
+        get post_path(carrots)
+        assert_select "#photo-modal", count: 0
+      end
+
       it "hides the description when it is empty" do
         get post_path(carrots)
         expect(response.body).not_to include("Description")
@@ -340,6 +426,28 @@ RSpec.describe "Posts", type: :request do
         expect(response).to redirect_to(post_path(apples))
         follow_redirect!
         expect(response.body).to include("Votre annonce a bien été modifiée.")
+      end
+
+      it "displays the camera button on the edit form" do
+        get edit_post_path(apples)
+        expect(response.body).to include(%(for="post_photo"), "fa-camera")
+      end
+
+      context "when the post already has a photo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "shows the current photo in the camera button" do
+          apples.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get edit_post_path(apples)
+          assert_select ".photo-button img[src*='#{apples.photo.key}']"
+        end
+      end
+
+      it "adds a photo to the post" do
+        update_post(photo: fixture_file_upload("photo.png", "image/png"))
+        expect(apples.reload.photo).to be_attached
       end
 
       it "displays the form again with the error" do

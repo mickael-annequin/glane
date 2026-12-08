@@ -1,0 +1,9 @@
+<%# Small square of a post in the cards: its photo, or the coloured basket icon when there is no photo %>
+<div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
+  <% if post.photo.attached? %>
+    <%= cl_image_tag post.photo.key, crop: :fill, width: 112, height: 112, alt: "",
+                     class: "w-100 h-100 object-fit-cover" %>
+  <% else %>
+    <i class="fa-solid fa-basket-shopping"></i>
+  <% end %>
+</div>

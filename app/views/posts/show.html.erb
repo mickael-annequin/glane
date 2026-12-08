@@ -13,8 +13,19 @@
           <span class="fw-bold">Détail de l'annonce</span>
         </div>
 
+        <%# Full-width tinted band, with the photo (or the basket) in its center %>
         <div class="post-show-visual d-flex align-items-center justify-content-center mb-3">
-          <i class="fa-solid fa-basket-shopping fa-3x"></i>
+          <% if @post.photo.attached? %>
+            <%# A click on the photo opens it bigger, in the Bootstrap modal at the end of the page %>
+            <button type="button" class="post-show-photo-button btn p-0 border-0"
+                    data-bs-toggle="modal" data-bs-target="#photo-modal" aria-label="Agrandir la photo">
+              <%# crop: :limit makes the photo smaller without cutting it: it keeps its own proportions %>
+              <%= cl_image_tag @post.photo.key, crop: :limit, height: 390,
+                               alt: @post.name, class: "post-show-photo" %>
+            </button>
+          <% else %>
+            <i class="fa-solid fa-basket-shopping fa-3x"></i>
+          <% end %>
         </div>
 
         <p class="post-show-category small fw-bold text-uppercase mb-1"><%= @post.category %></p>
@@ -147,4 +158,23 @@
       </div>
     </div>
   </div>
+
+  <% if @post.photo.attached? %>
+    <%# The photo in big, opened by a click on the photo at the top of the page %>
+    <div class="modal fade" id="photo-modal" tabindex="-1" aria-labelledby="photo-modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5 fw-bold text-break" id="photo-modal-title"><%= @post.name %></h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body text-center">
+            <%# loading: "lazy": the big photo is only downloaded when the modal opens %>
+            <%= cl_image_tag @post.photo.key, crop: :limit, width: 1200, height: 1200, loading: "lazy",
+                             alt: @post.name, class: "post-show-photo-big" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
 </div>

@@ -11,6 +11,16 @@ RSpec.describe Post, type: :model do
     expect(post).to be_valid
   end
 
+  it "is valid without a photo" do
+    expect(post.photo).not_to be_attached
+    expect(post).to be_valid
+  end
+
+  it "can have a photo attached" do
+    post.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+    expect(post.tap(&:save!).photo).to be_attached
+  end
+
   it "belongs to a user" do
     expect(post.tap(&:save!).user).to eq(user)
   end

@@ -8,9 +8,7 @@
 
         <%# Top: icon, name, current stock, and "Modifier" or a badge %>
         <div class="d-flex align-items-center gap-3">
-          <div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
-            <i class="fa-solid fa-basket-shopping"></i>
-          </div>
+          <%= render "posts/thumbnail", post: post %>
           <div class="flex-grow-1">
             <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none stretched-link" %></h2>
             <p class="small text-muted mb-0">

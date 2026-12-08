@@ -10,11 +10,37 @@
     border-radius: 16px;
   }
 
+  // Full-width tinted band: the photo (or the basket icon) is centered inside
   .post-show-visual {
-    height: 150px;
+    height: 195px;
+    padding: 2px;
     border-radius: 16px;
     color: $sage;
     background-color: rgba($sage, 0.15);
+  }
+
+  // The whole photo, with its own proportions: it takes the height of the band
+  // and its width follows (portrait photos are narrow, landscape photos are wide)
+  .post-show-photo {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  // The button around the photo: it opens the big photo (magnifying glass cursor)
+  .post-show-photo-button {
+    height: 100%;
+    max-width: 100%;
+    cursor: zoom-in;
+  }
+
+  // The photo in the modal: whole, and never taller than the screen
+  .post-show-photo-big {
+    max-width: 100%;
+    max-height: 75vh;
+    border-radius: 12px;
   }
 
   .post-show-category {

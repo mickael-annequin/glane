@@ -5,9 +5,7 @@
       <div class="col-12 col-md-6 col-lg-4">
         <div class="card booking-card h-100">
           <div class="card-body d-flex align-items-center gap-3 text-break">
-            <div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
-              <i class="fa-solid fa-basket-shopping"></i>
-            </div>
+            <%= render "posts/thumbnail", post: post %>
             <div>
               <p class="booking-card-category mb-0"><%= post.category %></p>
               <h2 class="h6 fw-bold mb-1"><%= post.name %> · <%= booking.quantity %> <%= post.unit %></h2>
