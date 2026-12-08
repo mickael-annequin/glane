@@ -2,13 +2,10 @@
 
 <div class="container py-4">
   <div class="row justify-content-center">
-    <%# photo-preview wraps the title and the form: the camera button and the photo field are in both %>
+    <%# The camera button and the photo field are both in the form (step 1) %>
     <div class="col-12 col-md-8 col-lg-6" data-controller="photo-preview">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h1 class="h3 fw-bold mb-0">Publier un don</h1>
-        <%= render "photo_button", post: @post %>
-      </div>
-      <%= render "form", post: @post, submit_text: "Publier l'annonce" %>
+      <h1 class="h3 fw-bold mb-3">Publier un don</h1>
+      <%= render "form", post: @post, submit_text: "Publier l'annonce", steps: true %>
     </div>
   </div>
 </div>

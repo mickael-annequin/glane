@@ -1,5 +1,11 @@
 <%# full_error is disabled because simple_form would add the English column name before our message %>
-<%= simple_form_for post, html: { class: "post-form" }, defaults: { required: false, full_error: false } do |f| %>
+<%# steps: true (only on "Publier un don") shows the form in 3 steps with steps_controller.js; edit stays on one page %>
+<% steps = local_assigns.fetch(:steps, false) %>
+<% step_data = steps ? { steps_target: "step" } : {} %>
+<%# A required field: steps_controller.js checks it on "Suivant" and shows its posts/_step_error message %>
+<% field_data = steps ? { steps_target: "field" } : {} %>
+<%= simple_form_for post, html: { class: "post-form", data: (steps ? { controller: "steps", action: "input->steps#clearError change->steps#clearError" } : {}) },
+                          defaults: { required: false, full_error: false } do |f| %>
   <% errors_count = post.errors.attribute_names.size %>
   <% if errors_count.positive? %>
     <div class="alert alert-danger position-static" role="alert">
@@ -8,72 +14,124 @@
     </div>
   <% end %>
 
-  <%# Hidden: the camera icon next to the page title opens it (label for="post_photo") %>
+  <%# Hidden: the camera button opens it (label for="post_photo") %>
   <%= f.input :photo, as: :file, label: false, wrapper_html: { class: "d-none" },
               input_html: { accept: "image/*", data: { action: "change->photo-preview#show" } } %>
 
-  <div class="mb-3">
-    <%= f.input :name, label: "Nom du produit", placeholder: "Ex. : Pommes Golden" %>
-    <%= render "posts/field_error", post: post, attribute: :name %>
-  </div>
-
-  <fieldset class="mb-3">
-    <legend class="form-label fs-6">Catégorie</legend>
-    <div class="post-form-categories d-flex gap-2 overflow-auto p-1">
-      <% Post::CATEGORIES.each_with_index do |category, index| %>
-        <%= f.radio_button :category, category, class: "btn-check", id: "post_category_#{index}" %>
-        <%= f.label :category, category, for: "post_category_#{index}", class: "btn btn-outline-primary rounded-pill text-nowrap", required: false %>
-      <% end %>
+  <% if steps %>
+    <div class="mb-4">
+      <p class="small text-muted mb-1" data-steps-target="counter">Étape 1 sur 3</p>
+      <div class="progress" role="progressbar" aria-label="Avancement du formulaire">
+        <div class="progress-bar" style="width: 33%" data-steps-target="bar"></div>
+      </div>
     </div>
-    <%= render "posts/field_error", post: post, attribute: :category %>
-  </fieldset>
+  <% end %>
 
-  <div class="row mb-3">
-      <div class="col-8">
-      <% if post.persisted? %>
-        <div data-controller="quantity">
-          <%= f.label :quantity, "Quantité", class: "form-label" %>
-          <div class="input-group">
-<button type="button" class="btn btn-primary fw-bold"
-        data-action="pointerdown->quantity#startDecrement pointerup->quantity#stopHold pointercancel->quantity#stopHold pointerleave->quantity#stopHold">−</button>
-            <%= f.input_field :quantity,
-                              class: "form-control text-center fw-bold",
-                              min: 1,
-                              max: 999999,
-                              step: 1,
-                              data: { quantity_target: "input" } %>
-<button type="button" class="btn btn-primary fw-bold"
-        data-action="pointerdown->quantity#startIncrement pointerup->quantity#stopHold pointercancel->quantity#stopHold pointerleave->quantity#stopHold">+</button>
-          </div>
+  <%# Step 1: what %>
+  <%= tag.div data: step_data do %>
+    <% if steps %>
+      <h2 class="h5 fw-bold mb-3">Quoi ?</h2>
+      <%# On "Publier un don" the photo upload area is here, instead of the button next to the page title %>
+      <%= render "posts/photo_upload" %>
+    <% end %>
+
+    <div class="mb-3" <%= tag.attributes(data: field_data) %>>
+      <%= f.input :name, label: "Nom du produit", placeholder: "Ex. : Pommes Golden" %>
+      <%= render "posts/field_error", post: post, attribute: :name %>
+      <%= render "posts/step_error", post: post, attribute: :name, message: "Indiquez le nom du produit." if steps %>
+    </div>
+
+    <fieldset class="mb-3" <%= tag.attributes(data: field_data) %>>
+      <legend class="form-label fs-6">Catégorie</legend>
+      <%# Same carousel as the filter on the posts page: emoji on line 1, name on line 2 %>
+      <div class="category-carousel">
+        <div class="category-carousel-scroll d-flex gap-2 overflow-auto">
+          <% Post::CATEGORIES.each_with_index do |category, index| %>
+            <% emoji, label = category.split(" ", 2) %>
+            <%= f.radio_button :category, category, class: "btn-check", id: "post_category_#{index}" %>
+            <%= f.label :category, for: "post_category_#{index}", class: "category-carousel-btn", required: false do %>
+              <span class="category-carousel-emoji" aria-hidden="true"><%= emoji %></span>
+              <span><%= label %></span>
+            <% end %>
+          <% end %>
         </div>
-      <% else %>
-        <%= f.input :quantity, label: "Quantité", input_html: { min: 1, step: 1 } %>
-      <% end %>
-      <%= render "posts/field_error", post: post, attribute: :quantity %>
+      </div>
+      <%= render "posts/field_error", post: post, attribute: :category %>
+      <%= render "posts/step_error", post: post, attribute: :category, message: "Choisissez une catégorie." if steps %>
+    </fieldset>
+  <% end %>
+
+  <%# Step 2: how much and until when %>
+  <%= tag.div data: step_data do %>
+    <% if steps %>
+      <h2 class="h5 fw-bold mb-3">Combien et jusqu'à quand ?</h2>
+    <% end %>
+
+    <div class="row mb-3">
+      <div class="col-8" <%= tag.attributes(data: field_data) %>>
+        <% if post.persisted? %>
+          <div data-controller="quantity">
+            <%= f.label :quantity, "Quantité", class: "form-label" %>
+            <div class="input-group">
+              <button type="button" class="btn btn-primary fw-bold"
+                      data-action="pointerdown->quantity#startDecrement pointerup->quantity#stopHold pointercancel->quantity#stopHold pointerleave->quantity#stopHold">−</button>
+              <%= f.input_field :quantity,
+                                class: "form-control text-center fw-bold",
+                                min: 1,
+                                max: 999999,
+                                step: 1,
+                                data: { quantity_target: "input" } %>
+              <button type="button" class="btn btn-primary fw-bold"
+                      data-action="pointerdown->quantity#startIncrement pointerup->quantity#stopHold pointercancel->quantity#stopHold pointerleave->quantity#stopHold">+</button>
+            </div>
+          </div>
+        <% else %>
+          <%= f.input :quantity, label: "Quantité", input_html: { min: 1, max: 999999, step: 1 } %>
+        <% end %>
+        <%= render "posts/field_error", post: post, attribute: :quantity %>
+        <%= render "posts/step_error", post: post, attribute: :quantity, message: "Indiquez un nombre entier entre 1 et 999 999." if steps %>
+      </div>
+
+      <div class="col-4">
+        <%= f.input :unit, label: "Unité", collection: Post::UNITS, include_blank: false %>
+        <%= render "posts/field_error", post: post, attribute: :unit %>
+      </div>
     </div>
 
-    <div class="col-4">
-      <%= f.input :unit, label: "Unité", collection: Post::UNITS, include_blank: false %>
-      <%= render "posts/field_error", post: post, attribute: :unit %>
+    <div class="mb-3" <%= tag.attributes(data: field_data) %>>
+      <%# Calendar: the closed days of our own structure are greyed out (shared with the booking form) %>
+      <%= f.input :limit_date, as: :string, label: "À récupérer avant le",
+                  input_html: { data: { controller: "datepicker",
+                                        datepicker_opening_days_value: current_user.opening_days.to_json } } %>
+      <%= render "posts/field_error", post: post, attribute: :limit_date %>
+      <%= render "posts/step_error", post: post, attribute: :limit_date, message: "Indiquez une date limite." if steps %>
     </div>
-  </div>
+  <% end %>
 
-  <div class="mb-3">
-    <%# Calendar: the closed days of our own structure are greyed out (shared with the booking form) %>
-    <%= f.input :limit_date, as: :string, label: "À récupérer avant le",
-                input_html: { data: { controller: "datepicker",
-                                      datepicker_opening_days_value: current_user.opening_days.to_json } } %>
-    <%= render "posts/field_error", post: post, attribute: :limit_date %>
-  </div>
+  <%# Step 3: details %>
+  <%= tag.div data: step_data do %>
+    <% if steps %>
+      <h2 class="h5 fw-bold mb-3">Les détails</h2>
+    <% end %>
 
-  <div class="mb-3">
-    <%= f.input :detail, as: :text, label: "Description (facultatif)",
-                placeholder: "État, conditionnement, conservation...", input_html: { rows: 3 } %>
-  </div>
+    <div class="mb-3">
+      <%= f.input :detail, as: :text, label: "Description (facultatif)",
+                  placeholder: "État, conditionnement, conservation...", input_html: { rows: 3 } %>
+    </div>
 
-  <div class="mb-3">
-    <%= f.input :other, label: "Informations pratiques (facultatif)", placeholder: "Ex. : Prévoir une glacière" %>
-  </div>
+    <div class="mb-3">
+      <%= f.input :other, label: "Informations pratiques (facultatif)", placeholder: "Ex. : Prévoir une glacière" %>
+    </div>
+  <% end %>
 
-  <%= f.button :submit, submit_text, class: "btn-primary btn-lg w-100" %>
+  <% if steps %>
+    <%# type="button": "Retour" and "Suivant" change the step, they do not send the form %>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-primary btn-lg" data-steps-target="previous" data-action="steps#previous">Retour</button>
+      <button type="button" class="btn btn-primary btn-lg flex-grow-1" data-steps-target="next" data-action="steps#next">Suivant</button>
+      <%= f.button :submit, submit_text, class: "btn-primary btn-lg flex-grow-1", data: { steps_target: "submit" } %>
+    </div>
+  <% else %>
+    <%= f.button :submit, submit_text, class: "btn-primary btn-lg w-100" %>
+  <% end %>
 <% end %>

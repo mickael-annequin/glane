@@ -1,0 +1,11 @@
+<%# Full-width upload area of the "Publier un don" form (step 1) %>
+<%# Clicking anywhere in it opens the hidden photo field of the form (id "post_photo") %>
+<%# photo_preview_controller.js shows the chosen photo in place of the icon and the text %>
+<label for="post_photo" class="photo-upload mb-3" role="button">
+  <img alt="" class="photo-upload-image d-none" data-photo-preview-target="image">
+  <span class="photo-upload-placeholder" data-photo-preview-target="icon">
+    <i class="fa-solid fa-camera" aria-hidden="true"></i>
+    <span class="fw-semibold">Ajouter une photo</span>
+    <span class="small text-muted">Facultatif</span>
+  </span>
+</label>

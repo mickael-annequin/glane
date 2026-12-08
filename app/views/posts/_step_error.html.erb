@@ -1,0 +1,6 @@
+<%# Hidden red message, shown by steps_controller.js on "Suivant" when the field is empty or wrong %>
+<%# Same text and same look as the server message (posts/_field_error) %>
+<%# Not when the server already shows an error for this field: the message would be there twice %>
+<% if post.errors[attribute].empty? %>
+  <div class="text-danger small mt-1 d-none" data-steps-error><%= message %></div>
+<% end %>

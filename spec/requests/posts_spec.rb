@@ -27,6 +27,34 @@ RSpec.describe "Posts", type: :request do
       expect(response.body).to include("Publier un don")
     end
 
+    it "displays the form in 3 steps" do
+      get new_post_path
+      assert_select "form[data-controller='steps'] [data-steps-target='step']", count: 3
+      expect(response.body).to include("Étape 1 sur 3", "Suivant", "Retour")
+    end
+
+    it "prepares a hidden red message for each required field, shown on Suivant" do
+      get new_post_path
+      assert_select "[data-steps-target='field']", count: 4
+      assert_select "[data-steps-target='field'] [data-steps-error].d-none.text-danger", count: 4
+      expect(response.body).to include("Indiquez le nom du produit.", "Choisissez une catégorie.",
+                                       "Indiquez un nombre entier entre 1 et 999 999.", "Indiquez une date limite.")
+    end
+
+    it "does not add a second message to a field when the server already shows one" do
+      post posts_path, params: { post: valid_params.merge(limit_date: "") }
+      assert_select "[data-steps-error]", text: "Indiquez une date limite.", count: 0
+      assert_select "[data-steps-error]", count: 3
+      expect(response.body).to include("Indiquez une date limite.") # the server message
+    end
+
+    it "displays the photo upload area in the first step" do
+      get new_post_path
+      assert_select "[data-steps-target='step']" do |steps|
+        assert_select steps.first, "label.photo-upload[for='post_photo']", text: /Ajouter une photo\s+Facultatif/
+      end
+    end
+
     it "creates a post for the current user" do
       expect { post posts_path, params: { post: valid_params } }.to change(user.posts, :count).by(1)
     end
@@ -45,17 +73,6 @@ RSpec.describe "Posts", type: :request do
     it "displays the camera button to add a photo" do
       get new_post_path
       expect(response.body).to include(%(for="post_photo"), "fa-camera")
-    end
-
-    it "lets the photo go down next to the name label when the form has no error" do
-      get new_post_path
-      assert_select ".photo-button.photo-button-overlap"
-    end
-
-    it "keeps the photo above the form when it has errors, so the red alert stays visible" do
-      post posts_path, params: { post: valid_params.merge(name: "") }
-      assert_select ".photo-button"
-      assert_select ".photo-button-overlap", count: 0
     end
 
     it "creates a post with a photo" do
@@ -418,6 +435,17 @@ RSpec.describe "Posts", type: :request do
       it "displays the form with the post" do
         get edit_post_path(apples)
         expect(response.body).to include("Enregistrer les modifications", %(value="Pommes"))
+      end
+
+      it "keeps the edit form on one page, without steps" do
+        get edit_post_path(apples)
+        assert_select "form[data-controller='steps']", count: 0
+        expect(response.body).not_to include("Suivant")
+      end
+
+      it "does not check the fields step by step on the edit form" do
+        get edit_post_path(apples)
+        assert_select "[data-steps-target='field'], [data-steps-error]", count: 0
       end
 
       it "updates the post and shows a message" do
