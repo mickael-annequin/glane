@@ -38,7 +38,9 @@
 
   <div class="mb-3">
     <%= f.input :collect_date, as: :string, label: "Date de retrait",
-                input_html: { type: "date", min: Date.current, max: post.limit_date } %>
+                input_html: { data: { controller: "datepicker",
+                                      datepicker_opening_days_value: post.user.opening_days.to_json,
+                                      datepicker_max_date_value: post.limit_date.to_s } } %>
     <%= render "posts/field_error", post: booking, attribute: :collect_date %>
   </div>
 
