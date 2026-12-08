@@ -35,6 +35,20 @@
     }
   }
 
+  // In the post form, the categories are radio buttons (hidden by .btn-check):
+  // the checked one looks like the selected filter, and the keyboard focus stays visible
+  .btn-check:checked + .category-carousel-btn {
+    background-color: $violet;
+    border-color: $violet;
+    color: $white;
+    font-weight: 700;
+  }
+
+  .btn-check:focus-visible + .category-carousel-btn {
+    outline: 2px solid $mauve;
+    outline-offset: 2px;
+  }
+
   .category-carousel-all {
     min-width: 72px;
   }
