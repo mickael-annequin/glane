@@ -7,7 +7,8 @@ class BookingsController < ApplicationController
   before_action :check_booking_can_change, only: %i[edit update destroy]
 
   def index
-    bookings = current_user.bookings.includes(post: :user).order(:collect_date)
+    # The photo of each post is loaded at once, instead of one SQL query per card
+    bookings = current_user.bookings.includes(post: [:user, { photo_attachment: :blob }]).order(:collect_date)
     @upcoming_bookings = bookings.where(done: false)
     @past_bookings = bookings.where(done: true)
   end

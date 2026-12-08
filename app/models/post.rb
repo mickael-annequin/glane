@@ -6,6 +6,8 @@ class Post < ApplicationRecord
   belongs_to :user
   # A post with bookings can't be deleted: the bookings belong to other users
   has_many :bookings, dependent: :restrict_with_error
+  # Optional photo, stored on Cloudinary
+  has_one_attached :photo
 
   validates :name, presence: { message: "Indiquez le nom du produit." }
   validates :category, inclusion: { in: CATEGORIES, message: "Choisissez une catégorie." }

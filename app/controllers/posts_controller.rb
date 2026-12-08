@@ -6,13 +6,14 @@ class PostsController < ApplicationController
     # Only keep a category that exists: an unknown one shows every post
     @category = params[:category] if Post::CATEGORIES.include?(params[:category])
 
-    posts = Post.where(limit_date: Date.current..).order(:limit_date)
+    # with_attached_photo loads all the photos at once, instead of one SQL query per card
+    posts = Post.with_attached_photo.where(limit_date: Date.current..).order(:limit_date)
     posts = posts.where(category: @category) if @category
     @posts = posts.select { |post| post.available_quantity.positive? }
   end
 
   def my_posts
-    posts = current_user.posts.includes(bookings: :user).order(:limit_date)
+    posts = current_user.posts.with_attached_photo.includes(bookings: :user).order(:limit_date)
     @ongoing_posts = posts.reject { |post| post.finished? }
     @finished_posts = posts.select { |post| post.collected_quantity.positive? }
   end
@@ -68,6 +69,6 @@ class PostsController < ApplicationController
   end
 
   def post_params
-    params.require(:post).permit(:name, :category, :quantity, :unit, :limit_date, :detail, :other)
+    params.require(:post).permit(:name, :category, :quantity, :unit, :limit_date, :detail, :other, :photo)
   end
 end

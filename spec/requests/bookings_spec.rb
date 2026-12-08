@@ -129,6 +129,26 @@ RSpec.describe "Bookings", type: :request do
         get bookings_path
         expect(response.body).to include("Pas encore de réservation")
       end
+
+      it "shows the basket icon on the card when the post has no photo" do
+        Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples)
+        get bookings_path
+        assert_select ".booking-card .booking-card-icon .fa-basket-shopping"
+      end
+
+      context "when the post has a photo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "shows the photo on the card instead of the basket icon" do
+          apples.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          Booking.create!(quantity: 3, collect_date: Date.current + 1, user: user, post: apples)
+          get bookings_path
+          assert_select ".booking-card .booking-card-icon img[src*='#{apples.photo.key}']"
+          assert_select ".booking-card .fa-basket-shopping", count: 0
+        end
+      end
     end
   end
 
@@ -147,6 +167,18 @@ RSpec.describe "Bookings", type: :request do
         get booking_path(booking)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Ma réservation", "Pommes", "3 kg réservés")
+      end
+
+      context "when the post has a photo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "shows the photo of the post" do
+          apples.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get booking_path(booking)
+          assert_select ".booking-card-icon img[src*='#{apples.photo.key}']"
+        end
       end
 
       it "shows the donor contact to collect the food" do

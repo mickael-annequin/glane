@@ -1,0 +1,16 @@
+<%# Clicking this label opens the hidden photo field of the form (id "post_photo") %>
+<%# Only a saved photo is on Cloudinary: a photo sent with a form that has errors is not uploaded %>
+<% saved_photo = post.photo.attached? && post.photo.attachment.persisted? %>
+<label for="post_photo" class="photo-button <%= "photo-button-overlap" if post.errors.empty? %>" title="Ajouter une photo" role="button">
+  <% if saved_photo %>
+    <%= cl_image_tag post.photo.key, crop: :fill, width: 320, height: 240, alt: "",
+                     class: "photo-button-image", data: { photo_preview_target: "image" } %>
+  <% else %>
+    <img alt="" class="photo-button-image d-none" data-photo-preview-target="image">
+  <% end %>
+  <%# The icon and the text are hidden together when a photo is shown %>
+  <span class="photo-button-label <%= "d-none" if saved_photo %>" data-photo-preview-target="icon" aria-hidden="true">
+    <i class="fa-solid fa-camera"></i> Photo
+  </span>
+  <span class="visually-hidden">Ajouter une photo</span>
+</label>

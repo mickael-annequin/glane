@@ -38,6 +38,7 @@
   flex-shrink: 0;
   width: 56px;
   height: 56px;
+  overflow: hidden; // a photo follows the rounded corners
   border-radius: 10px;
   background: rgba($olive, 0.12);
   color: $olive;

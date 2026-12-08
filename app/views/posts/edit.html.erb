@@ -2,8 +2,12 @@
 
 <div class="container py-4">
   <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-      <h1 class="h3 fw-bold mb-3">Modifier l'annonce</h1>
+    <%# photo-preview wraps the title and the form: the camera button and the photo field are in both %>
+    <div class="col-12 col-md-8 col-lg-6" data-controller="photo-preview">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h3 fw-bold mb-0">Modifier l'annonce</h1>
+        <%= render "photo_button", post: @post %>
+      </div>
       <%= render "form", post: @post, submit_text: "Enregistrer les modifications" %>
     </div>
   </div>

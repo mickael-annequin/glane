@@ -23,9 +23,7 @@
       <div class="card booking-show-card mb-3">
         <div class="card-body text-break">
           <%= link_to post_path(post), class: "d-flex align-items-center gap-3 text-reset text-decoration-none" do %>
-            <div class="booking-card-icon booking-card-icon--<%= post.category.parameterize %>">
-              <i class="fa-solid fa-basket-shopping"></i>
-            </div>
+            <%= render "posts/thumbnail", post: post %>
             <div>
               <p class="fw-bold mb-0"><%= post.name %></p>
               <p class="small text-muted mb-0"><%= @booking.quantity %> <%= post.unit %> réservés · <%= donor.name %></p>

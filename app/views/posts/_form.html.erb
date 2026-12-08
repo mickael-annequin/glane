@@ -8,6 +8,10 @@
     </div>
   <% end %>
 
+  <%# Hidden: the camera icon next to the page title opens it (label for="post_photo") %>
+  <%= f.input :photo, as: :file, label: false, wrapper_html: { class: "d-none" },
+              input_html: { accept: "image/*", data: { action: "change->photo-preview#show" } } %>
+
   <div class="mb-3">
     <%= f.input :name, label: "Nom du produit", placeholder: "Ex. : Pommes Golden" %>
     <%= render "posts/field_error", post: post, attribute: :name %>
