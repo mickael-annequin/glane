@@ -1,0 +1,17 @@
+require "rails_helper"
+
+RSpec.describe "PWA", type: :request do
+  it "serves the manifest with the Glane name, colour and icons, without signing in" do
+    get pwa_manifest_path(format: :json)
+    manifest = JSON.parse(response.body)
+    expect(manifest["name"]).to eq("Glane")
+    expect(manifest["theme_color"]).to eq("#692475")
+    expect(manifest["description"]).to eq(DEFAULT_META["meta_description"])
+    expect(manifest["icons"].map { |icon| icon["sizes"] }).to include("192x192", "512x512")
+  end
+
+  it "links the manifest in the layout" do
+    get new_user_session_path
+    assert_select "link[rel=manifest][href=?]", "/manifest.json"
+  end
+end
