@@ -5,7 +5,12 @@
       <span>Annonces</span>
     <% end %>
     <%= link_to conversations_path, class: "bottom-navbar-item #{'active' if request.path.start_with?(conversations_path)}" do %>
-      <i class="fa-solid fa-envelope"></i>
+      <span class="bottom-navbar-icon">
+        <i class="fa-solid fa-envelope"></i>
+        <% if current_user.unread_messages? %>
+          <span class="bottom-navbar-badge"></span>
+        <% end %>
+      </span>
       <span>Messagerie</span>
     <% end %>
     <%= link_to my_posts_posts_path, class: "bottom-navbar-item #{'active' if current_page?(my_posts_posts_path)}" do %>

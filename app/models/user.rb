@@ -34,6 +34,13 @@ class User < ApplicationRecord
     source.split(/[\s._-]+/).first(2).map(&:first).join.upcase
   end
 
+  def unread_messages?
+    Message.unread
+           .where(conversation: Conversation.involving(self))
+           .where.not(user: self)
+           .exists?
+  end
+
   def opening_day_names
     open_days = OPENING_DAYS.select do |_name, number|
       opening_days.include?(number)
