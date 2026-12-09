@@ -72,16 +72,6 @@
     }
   }
 
-  .post-show-quantity {
-    color: $violet;
-    background-color: rgba($mauve, 0.15);
-  }
-
-  .post-show-date {
-    color: $olive;
-    background-color: rgba($sage, 0.15);
-  }
-
   .post-show-initials {
     width: 40px;
     height: 40px;
@@ -96,4 +86,21 @@
     bottom: 0;
     background-color: $white;
   }
+}
+
+// Stock and date badges: on the post page and on "Mes dons"
+.post-show-quantity,
+.post-show-date {
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.post-show-quantity {
+  color: $violet;
+  background-color: rgba($mauve, 0.15);
+}
+
+.post-show-date {
+  color: $olive;
+  background-color: rgba($sage, 0.15);
 }

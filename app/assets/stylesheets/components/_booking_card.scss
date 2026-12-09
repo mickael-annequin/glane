@@ -71,3 +71,27 @@
   color: darken($sage, 25%);
   font-size: 12px;
 }
+
+// Round button with an icon only ("Modifier", "Marquer comme retiré", "Annuler le retrait"): always the same size
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+// "Mes dons": the column with the name and the badges can shrink (flexbox default is min-width: auto)
+.my-posts-info {
+  min-width: 0;
+}
+
+// "Don en cours" badge in the Terminés tab: same shape as the stock and date badges
+.my-posts-status {
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: darken($sage, 25%);
+  background-color: rgba($sage, 0.2);
+}
