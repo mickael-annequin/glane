@@ -220,9 +220,36 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).to include(ERB::Util.html_escape(other_user.name))
       end
 
-      it "shows a message when a post has no booking" do
+      it "shows no line and no message under a post without booking" do
         get my_posts_posts_path
-        expect(response.body).to include("Pas encore de réservation")
+        assert_select ".booking-card hr", count: 0
+        expect(response.body).not_to include("Pas encore de réservation")
+      end
+
+      it "shows the stock and the limit date as badges" do
+        apples.update!(limit_date: Date.new(Date.current.year + 1, 12, 19))
+        apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
+        get my_posts_posts_path
+        assert_select ".booking-card .badge.post-show-quantity", text: "10 / 12 kg disponibles"
+        assert_select ".booking-card .badge.post-show-date", text: "Avant le 19 déc."
+      end
+
+      it "shows Modifier as a round icon button" do
+        get my_posts_posts_path
+        assert_select "a.btn-icon[aria-label='Modifier'][href='#{edit_post_path(apples)}']"
+      end
+
+      it "shows Don en cours with the other badges, under the name, in the Terminés tab" do
+        apples.bookings.create!(user: other_user, quantity: 6, collect_date: Date.current, done: true)
+        get my_posts_posts_path
+        assert_select ".my-posts-info .badge.my-posts-status", text: "Don en cours"
+      end
+
+      it "separates two bookings of the same post with a line" do
+        apples.bookings.create!(user: other_user, quantity: 1, collect_date: Date.current)
+        apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
+        get my_posts_posts_path
+        assert_select ".booking-card .border-bottom", count: 1
       end
 
       it "hides the posts of other users" do
@@ -255,26 +282,26 @@ RSpec.describe "Posts", type: :request do
 
       it "shows a post without booking only in the En cours tab" do
         get my_posts_posts_path
-        expect(response.body).to include("Pas encore de réservation", "Aucun don terminé")
+        expect(response.body).to include("Pommes", "Aucun don terminé")
       end
 
-      it "shows a booking waiting to be collected with its button" do
+      it "shows a booking waiting to be collected with a round check button" do
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        expect(response.body).to include("Marquer retiré")
+        assert_select "button.btn-icon.btn-outline-primary[aria-label='Marquer comme retiré'] .fa-check"
       end
 
       it "shows a partly collected post in both tabs with its stock" do
         apples.bookings.create!(user: other_user, quantity: 6, collect_date: Date.current, done: true)
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        expect(response.body).to include("Marquer retiré", "Don en cours", "6 retirés", "4 disponibles")
+        expect(response.body).to include("Marquer comme retiré", "Don en cours", "4 / 12 kg disponibles")
       end
 
       it "shows a fully collected post as finished with who collected it" do
         apples.bookings.create!(user: other_user, quantity: 12, collect_date: Date.current, done: true)
         get my_posts_posts_path
-        expect(response.body).to include("tout est parti", "Récupéré par #{ERB::Util.html_escape(other_user.name)}")
+        expect(response.body).to include("Tout est parti", "Récupéré par #{ERB::Util.html_escape(other_user.name)}")
         expect(response.body).to include("Aucun don en cours")
       end
     end
