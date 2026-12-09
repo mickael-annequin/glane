@@ -230,7 +230,7 @@ RSpec.describe "Posts", type: :request do
         apples.update!(limit_date: Date.new(Date.current.year + 1, 12, 19))
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        assert_select ".booking-card .badge.post-show-quantity", text: "10 / 12 kg disponibles"
+        assert_select ".booking-card .badge.post-show-quantity", text: "10 / 12\u00A0kg disponibles"
         assert_select ".booking-card .badge.post-show-date", text: "Avant le 19 déc."
       end
 
@@ -295,13 +295,13 @@ RSpec.describe "Posts", type: :request do
         apples.bookings.create!(user: other_user, quantity: 6, collect_date: Date.current, done: true)
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        expect(response.body).to include("Marquer comme retiré", "Don en cours", "4 / 12 kg disponibles")
+        expect(response.body).to include("Marquer comme retiré", "Don en cours", "4 / 12\u00A0kg disponibles")
       end
 
       it "shows a fully collected post as finished with who collected it" do
         apples.bookings.create!(user: other_user, quantity: 12, collect_date: Date.current, done: true)
         get my_posts_posts_path
-        expect(response.body).to include("Tout est parti", "Récupéré par #{ERB::Util.html_escape(other_user.name)}")
+        expect(response.body.squish).to include("Tout est parti", ERB::Util.html_escape(other_user.name), "12 kg · Retiré")
         expect(response.body).to include("Aucun don en cours")
       end
     end
@@ -332,7 +332,7 @@ RSpec.describe "Posts", type: :request do
       it "displays the quantity that is left" do
         carrots.bookings.create!(user: user, quantity: 25, collect_date: Date.current)
         get post_path(carrots)
-        expect(response.body).to include("15 kg disponibles")
+        expect(response.body).to include("15\u00A0kg disponibles")
       end
 
       it "displays the limit date in French" do
@@ -429,21 +429,40 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).not_to include(new_post_booking_path(carrots))
       end
 
-      it "shows the booking follow-up section" do
+      it "shows no booking follow-up and no message when there is no booking" do
         get post_path(carrots)
-        expect(response.body).to include("Suivi des réservations", "Aucune réservation dans cette catégorie.")
+        expect(response.body).not_to include("Suivi des réservations", "Aucune réservation")
       end
 
-      it "shows a booking waiting to be collected as Réservé" do
+      it "shows a booking to collect with its date and a round check button" do
         carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current)
         get post_path(carrots)
-        expect(response.body).to include("Le Panier Partagé", "5 kg réservés", "Réservé")
+        expect(response.body.squish).to include("Suivi des réservations", "Le Panier Partagé", "5 kg · retrait")
+        assert_select "button.btn-icon[aria-label='Marquer comme retiré'] .fa-check"
       end
 
-      it "shows a collected booking as Récupéré" do
+      it "shows a collected booking greyed, with Retiré and a round undo button" do
         carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current, done: true)
         get post_path(carrots)
-        expect(response.body).to include("badge bg-success\">Récupéré")
+        expect(response.body.squish).to include("5 kg · Retiré")
+        assert_select ".opacity-75", text: /Retiré/
+        assert_select "button.btn-icon[aria-label='Annuler le retrait'] .fa-rotate-left"
+      end
+
+      it "shows all bookings in one card, the ones to collect first" do
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current, done: true)
+        carrots.bookings.create!(user: user, quantity: 3, collect_date: Date.current)
+        get post_path(carrots)
+        body = response.body.squish
+        expect(body.index("3 kg · retrait")).to be < body.index("5 kg · Retiré")
+        expect(response.body).not_to include("Réservés", "Récupérés")
+      end
+
+      it "draws a line between two bookings, not after the last one" do
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current, done: true)
+        carrots.bookings.create!(user: user, quantity: 3, collect_date: Date.current)
+        get post_path(carrots)
+        assert_select ".border-bottom.pb-2", count: 1
       end
 
       it "shows a Message button to the structure of a booking waiting to be collected" do
