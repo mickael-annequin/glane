@@ -22,11 +22,19 @@
   font-weight: 700;
 }
 
+// Right block (name + avatar). min-width: 0 lets it shrink:
+// in flexbox, without it, a block never gets narrower than its text
+.navbar-glane-account {
+  min-width: 0;
+}
+
 .navbar-glane-menu {
+  min-width: 0;
   text-decoration: none; // no underline under the initials
 }
 
 .navbar-glane-username {
+  max-width: 45vw; // on a phone, a long name is cut with "…" (text-truncate)
   color: $violet;
   font-weight: 700;
 }
