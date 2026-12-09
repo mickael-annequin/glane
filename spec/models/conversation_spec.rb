@@ -27,6 +27,25 @@ RSpec.describe Conversation, type: :model do
     end
   end
 
+  describe "#unread_for?" do
+    let(:conversation) { Conversation.create!(user_a: escale, user_b: jardins) }
+
+    it "is true when the other structure wrote a message I haven't read" do
+      conversation.messages.create!(user: jardins, content: "Bonjour !")
+      expect(conversation.unread_for?(escale)).to be(true)
+    end
+
+    it "is false when the unread message was written by me" do
+      conversation.messages.create!(user: escale, content: "Bonjour !")
+      expect(conversation.unread_for?(escale)).to be(false)
+    end
+
+    it "is false when the message has been read" do
+      conversation.messages.create!(user: jardins, content: "Bonjour !", read_at: Time.current)
+      expect(conversation.unread_for?(escale)).to be(false)
+    end
+  end
+
   describe ".involving" do
     let!(:as_user_a) { Conversation.create!(user_a: escale, user_b: jardins) }
     let!(:as_user_b) { Conversation.create!(user_a: panier, user_b: escale) }

@@ -98,3 +98,12 @@
   width: 42px;
   height: 42px;
 }
+
+// Red dot on a conversation with an unread message (same colour as the bottom navbar one)
+.conversation-unread-badge {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $notification;
+}
