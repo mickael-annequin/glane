@@ -58,7 +58,8 @@
           <div class="card-body text-break">
             <h2 class="h6 fw-bold">Structure qui donne</h2>
             <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="post-show-initials d-flex align-items-center justify-content-center fw-bold"><%= initials(donor_name) %></span>
+              <%= render "shared/avatar", user: donor, size: 40,
+                         css_class: "post-show-initials d-flex align-items-center justify-content-center fw-bold" %>
               <span class="fw-bold"><%= donor_name %></span>
             </div>
             <% if donor.address.present? %>

@@ -40,6 +40,11 @@
         </div>
 
         <div class="mb-4">
+          <%= f.input :logo, as: :file, label: "Logo de la structure (facultatif)",
+                      input_html: { accept: "image/*" } %>
+        </div>
+
+        <div class="mb-4">
           <%= f.input :password,
                       label: "Mot de passe",
                       required: true,

@@ -20,9 +20,4 @@ module PostsHelper
 
     "à #{km.round(1).to_s.tr('.', ',')} km"
   end
-
-  # "Les Jardins Solidaires" => "LJ"
-  def initials(name)
-    name.split.first(2).map(&:first).join.upcase
-  end
 end

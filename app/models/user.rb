@@ -14,6 +14,9 @@ class User < ApplicationRecord
   has_many :posts
   has_many :bookings
 
+  # Optional logo, shown instead of the initials (stored on Cloudinary with Active Storage)
+  has_one_attached :logo
+
   has_many :messages, dependent: :destroy
   has_many :conversations_as_a, class_name: "Conversation", foreign_key: :user_a_id, dependent: :destroy
   has_many :conversations_as_b, class_name: "Conversation", foreign_key: :user_b_id, dependent: :destroy

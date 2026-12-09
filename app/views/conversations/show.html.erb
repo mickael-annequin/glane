@@ -8,7 +8,7 @@
         <%= link_to conversations_path, class: "btn btn-light border rounded-circle", aria: { label: "Retour à la messagerie" } do %>
           <i class="fa-solid fa-chevron-left"></i>
         <% end %>
-        <div class="conversation-avatar"><%= other.name.first.upcase %></div>
+        <%= render "shared/avatar", user: other, size: 44, css_class: "conversation-avatar" %>
         <div class="overflow-hidden">
           <h1 class="h6 fw-bold mb-0 text-truncate"><%= other.name %></h1>
           <p class="small text-muted mb-0"><%= city(other.address) %></p>

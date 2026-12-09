@@ -1,0 +1,11 @@
+<%# A structure's logo, or its initials when it has no logo.
+    Locals: user, size (in pixels), css_class (shape and colours of the badge)
+    Example: render "shared/avatar", user: current_user, size: 38, css_class: "navbar-glane-initials" %>
+<% if user.logo.attached? %>
+  <%# Twice the size, so the logo stays sharp on phone screens %>
+  <%= cl_image_tag user.logo.key, crop: :fill, width: size * 2, height: size * 2,
+                   alt: "Logo de #{user.name}", class: "#{css_class} avatar-logo",
+                   style: "width: #{size}px; height: #{size}px;" %>
+<% else %>
+  <span class="<%= css_class %>" style="width: <%= size %>px; height: <%= size %>px;"><%= user.initials %></span>
+<% end %>

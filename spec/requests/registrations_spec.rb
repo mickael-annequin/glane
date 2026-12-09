@@ -35,4 +35,15 @@ RSpec.describe "Registrations", type: :request do
 
     expect(user.reload).to have_attributes(name: "Nouveau nom", phone: "0607080910")
   end
+
+  it "attaches a logo from Mon compte" do
+    user = User.create!(structure_params.merge(email: "asso@example.com", password: "secret123"))
+    sign_in user
+
+    put user_registration_path, params: {
+      user: { logo: fixture_file_upload("photo.png", "image/png"), current_password: "secret123" }
+    }
+
+    expect(user.reload.logo).to be_attached
+  end
 end
