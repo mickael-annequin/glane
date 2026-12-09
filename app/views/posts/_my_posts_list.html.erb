@@ -49,41 +49,7 @@
         <% end %>
 
         <% shown_bookings.each do |booking| %>
-          <%# A thin line between two bookings, not after the last one %>
-          <% separator = booking == shown_bookings.last ? "" : "border-bottom pb-2 mb-2" %>
-          <% if finished %>
-            <div class="d-flex align-items-center justify-content-between gap-2 <%= separator %>">
-              <p class="small text-muted mb-0">
-                <i class="fa-solid fa-check"></i>
-                Récupéré par <%= booking.user.name %> <br>· <%= booking.quantity %> <%= post.unit %> ·
-                le <%= l(booking.collect_date, format: "%-d %b", locale: :fr) %>
-              </p>
-              <%= button_to mark_as_not_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-outline-primary rounded-circle btn-icon position-relative z-2",
-                            aria: { label: "Annuler le retrait" },
-                            form_class: "flex-shrink-0",
-                            form: { data: { turbo_confirm: "Remettre cette réservation en attente de retrait ?" } } do %>
-                <i class="fa-solid fa-rotate-left"></i>
-              <% end %>
-            </div>
-          <% else %>
-            <div class="d-flex align-items-center gap-3 <%= separator %>">
-              <%= render "shared/avatar", user: booking.user, size: 32,
-                         css_class: "rounded-circle bg-primary-subtle text-primary fw-bold small d-flex align-items-center justify-content-center flex-shrink-0" %>
-              <div class="flex-grow-1">
-                <p class="small fw-bold mb-0"><%= booking.user.name %></p>
-                <p class="small text-muted mb-0">
-                  <%= booking.quantity %> <%= post.unit %> · retrait <%= l(booking.collect_date, format: :with_day, locale: :fr) %>
-                </p>
-              </div>
-              <%= button_to mark_as_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-outline-primary rounded-circle btn-icon position-relative z-2",
-                            aria: { label: "Marquer comme retiré" },
-                            form_class: "flex-shrink-0" do %>
-                <i class="fa-solid fa-check"></i>
-              <% end %>
-            </div>
-          <% end %>
+          <%= render "posts/booking_row", booking: booking, last: booking == shown_bookings.last %>
         <% end %>
 
       </div>
