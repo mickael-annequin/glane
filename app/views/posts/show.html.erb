@@ -77,65 +77,19 @@
           </div>
         </div>
 
-        <% if donor == current_user %>
+        <%# Donor only, and only when there are bookings: one card, bookings to collect first, then the collected ones %>
+        <% if donor == current_user && @post.bookings.any? %>
+          <% to_collect, collected = @post.bookings.partition { |booking| !booking.done? } %>
+          <% bookings = to_collect + collected %>
+
           <h2 class="h6 fw-bold mb-3">Suivi des réservations</h2>
-
-          <% booking_groups = {
-               "Réservés" => @post.bookings.reject(&:done?),
-               "Récupérés" => @post.bookings.select(&:done?)
-             } %>
-
-          <% booking_groups.each do |title, bookings| %>
           <div class="card mb-3">
             <div class="card-body">
-              <h3 class="h6 fw-bold mb-3"><%= title %></h3>
-
-              <% if bookings.any? %>
-                <% bookings.each do |booking| %>
-                  <div class="border-bottom pb-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
-                      <p class="fw-bold mb-1">
-                        <%= booking.user.name %>
-                      </p>
-
-                      <div class="d-flex align-items-center gap-2">
-                        <% if booking.done? %>
-                          <span class="badge bg-success">Récupéré</span>
-
-                          <%= button_to "Annuler la récupération",
-                                        mark_as_not_done_booking_path(booking),
-                                        method: :patch,
-                                        class: "btn btn-sm btn-outline-secondary bouton-recuperation" %>
-                        <% else %>
-                          <span class="badge bg-warning text-dark">Réservé</span>
-
-                          <%= button_to "Marquer comme récupéré",
-                                        mark_as_done_booking_path(booking),
-                                        method: :patch,
-                                        class: "btn btn-sm btn-outline-primary bouton-recuperation" %>
-                        <% end %>
-                      </div>
-                    </div>
-
-                    <p class="small mb-1">
-                      <%= booking.quantity %> <%= @post.unit %> réservés
-                    </p>
-
-                    <p class="small text-muted mb-0">
-                      <i class="fa-regular fa-calendar me-1"></i>
-                      Retrait prévu le
-                      <%= l(booking.collect_date, format: :with_day, locale: :fr) %>
-                    </p>
-                  </div>
-                <% end %>
-              <% else %>
-                <p class="small text-muted mb-0">
-                  Aucune réservation dans cette catégorie.
-                </p>
+              <% bookings.each do |booking| %>
+                <%= render "posts/booking_row", booking: booking, last: booking == bookings.last %>
               <% end %>
             </div>
           </div>
-          <% end %>
         <% end %>
 
       </div>

@@ -328,7 +328,7 @@ RSpec.describe "Bookings", type: :request do
       it "redirects to my posts with a success message" do
         patch mark_as_done_booking_path(booking)
         expect(response).to redirect_to(my_posts_posts_path)
-        expect(flash[:notice]).to eq("Réservation marquée comme récupérée.")
+        expect(flash[:notice]).to eq("Réservation marquée comme retirée.")
       end
 
       it "goes back to the post page when clicked from there" do
@@ -363,7 +363,7 @@ RSpec.describe "Bookings", type: :request do
       it "redirects to my posts with a success message" do
         patch mark_as_not_done_booking_path(booking)
         expect(response).to redirect_to(my_posts_posts_path)
-        expect(flash[:notice]).to eq("Récupération annulée.")
+        expect(flash[:notice]).to eq("Retrait annulé.")
       end
 
       it "puts a finished post back in the En cours tab" do

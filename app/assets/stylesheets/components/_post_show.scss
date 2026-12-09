@@ -52,26 +52,6 @@
     border-radius: 8px;
   }
 
-  .bouton-recuperation {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 10px;
-    border-radius: 8px;
-    line-height: 1.3;
-    white-space: normal;
-  }
-
-    .btn-outline-primary.bouton-recuperation {
-    color: $violet;
-    border-color: $violet;
-
-    &:hover {
-      color: $white;
-      background-color: $violet;
-      border-color: $violet;
-    }
-  }
-
   .post-show-initials {
     width: 40px;
     height: 40px;

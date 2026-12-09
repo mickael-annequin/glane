@@ -56,7 +56,7 @@ class BookingsController < ApplicationController
     # The button is on "my posts" and on the post page: go back to the page it was clicked on
     if @booking.post.user == current_user
       @booking.update(done: true)
-      redirect_back fallback_location: my_posts_posts_path, notice: "Réservation marquée comme récupérée."
+      redirect_back fallback_location: my_posts_posts_path, notice: "Réservation marquée comme retirée."
     else
       redirect_back fallback_location: my_posts_posts_path, alert: "Action non autorisée."
     end
@@ -67,7 +67,7 @@ class BookingsController < ApplicationController
 
     if @booking.post.user == current_user
       @booking.update(done: false)
-      redirect_back fallback_location: my_posts_posts_path, notice: "Récupération annulée."
+      redirect_back fallback_location: my_posts_posts_path, notice: "Retrait annulé."
     else
       redirect_back fallback_location: my_posts_posts_path, alert: "Action non autorisée."
     end
