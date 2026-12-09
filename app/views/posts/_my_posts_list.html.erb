@@ -6,70 +6,81 @@
     <div class="card booking-card mb-3">
       <div class="card-body">
 
-        <%# Top: icon, name, current stock, and "Modifier" or a badge %>
+        <%# Top: icon, name, badges, and "Modifier" (En cours tab only) %>
         <div class="d-flex align-items-center gap-3">
           <%= render "posts/thumbnail", post: post %>
-          <div class="flex-grow-1">
-            <h2 class="h6 fw-bold mb-1"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none stretched-link" %></h2>
-            <p class="small text-muted mb-0">
-              <% if post.bookings.empty? %>
-                <%= post.quantity %> <%= post.unit %> · avant le <%= l(post.limit_date, format: "%-d %b", locale: :fr) %>
-              <% elsif post.finished? %>
-                <%= post.quantity %> <%= post.unit %> · tout est parti
+          <%# min-width: 0 lets this column shrink, so the card never gets wider than the screen %>
+          <div class="flex-grow-1 my-posts-info">
+            <h2 class="h6 fw-bold mb-2"><%= link_to post.name, post_path(post), class: "text-reset text-decoration-none stretched-link" %></h2>
+            <%# Same badges as on the post page, one under the other (align-items-start: each badge keeps its own width).
+                text-wrap: on a very narrow screen the text wraps inside the badge %>
+            <div class="d-flex flex-column align-items-start gap-2">
+              <% if post.finished? %>
+                <span class="badge post-show-quantity text-wrap">
+                  <i class="fa-solid fa-check me-1"></i> Tout est parti
+                </span>
               <% else %>
-                <%= post.quantity %> <%= post.unit %> publiés ·
-                <%= post.collected_quantity %> retirés ·
-                <%= post.available_quantity %> disponibles
+                <span class="badge post-show-quantity text-wrap">
+                  <i class="fa-solid fa-scale-balanced me-1"></i> <%= stock_label(post) %>
+                </span>
+                <span class="badge post-show-date text-wrap">
+                  <i class="fa-regular fa-clock me-1"></i> Avant le <%= l(post.limit_date, format: :short, locale: :fr) %>
+                </span>
+                <% if finished %>
+                  <%# Terminés tab: some bookings are collected, but there is still stock %>
+                  <span class="badge my-posts-status text-wrap">
+                    <i class="fa-solid fa-check me-1"></i> Don en cours
+                  </span>
+                <% end %>
               <% end %>
-            </p>
+            </div>
           </div>
-          <% if finished %>
-            <span class="booking-card-badge">
-              <i class="fa-solid fa-check"></i> <%= post.finished? ? "Terminé" : "Don en cours" %>
-            </span>
-          <% else %>
-            <%= link_to edit_post_path(post), class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2" do %>
-              <i class="fa-solid fa-pen"></i> Modifier
+          <% unless finished %>
+            <%= link_to edit_post_path(post), class: "btn btn-sm btn-outline-primary rounded-circle btn-icon position-relative z-2",
+                                              aria: { label: "Modifier" } do %>
+              <i class="fa-solid fa-pen"></i>
             <% end %>
           <% end %>
         </div>
 
-        <hr>
-
-        <%# Bottom: the bookings of this tab, or a message when there is none %>
-        <% if shown_bookings.empty? %>
-          <p class="small text-muted mb-0">
-            <%= post.bookings.empty? ? "Pas encore de réservation. L'annonce est visible par toutes les structures." : "Aucun retrait en attente." %>
-          </p>
+        <%# Bottom: the bookings of this tab (nothing at all when there is none) %>
+        <% if shown_bookings.any? %>
+          <hr>
         <% end %>
 
         <% shown_bookings.each do |booking| %>
+          <%# A thin line between two bookings, not after the last one %>
+          <% separator = booking == shown_bookings.last ? "" : "border-bottom pb-2 mb-2" %>
           <% if finished %>
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <div class="d-flex align-items-center justify-content-between gap-2 <%= separator %>">
               <p class="small text-muted mb-0">
                 <i class="fa-solid fa-check"></i>
                 Récupéré par <%= booking.user.name %> <br>· <%= booking.quantity %> <%= post.unit %> ·
                 le <%= l(booking.collect_date, format: "%-d %b", locale: :fr) %>
               </p>
               <%= button_to mark_as_not_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2",
+                            class: "btn btn-sm btn-outline-primary rounded-circle btn-icon position-relative z-2",
+                            aria: { label: "Annuler le retrait" },
+                            form_class: "flex-shrink-0",
                             form: { data: { turbo_confirm: "Remettre cette réservation en attente de retrait ?" } } do %>
-                <i class="fa-solid fa-rotate-left"></i> Annul. retrait
+                <i class="fa-solid fa-rotate-left"></i>
               <% end %>
             </div>
           <% else %>
-            <div class="d-flex align-items-center gap-3 mb-2">
-              <span class="rounded-circle bg-primary-subtle text-primary fw-bold small d-flex align-items-center justify-content-center"
-                    style="width: 32px; height: 32px;"><%= initials(booking.user.name) %></span>
-                  <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-3 <%= separator %>">
+              <%= render "shared/avatar", user: booking.user, size: 32,
+                         css_class: "rounded-circle bg-primary-subtle text-primary fw-bold small d-flex align-items-center justify-content-center flex-shrink-0" %>
+              <div class="flex-grow-1">
                 <p class="small fw-bold mb-0"><%= booking.user.name %></p>
                 <p class="small text-muted mb-0">
                   <%= booking.quantity %> <%= post.unit %> · retrait <%= l(booking.collect_date, format: :with_day, locale: :fr) %>
                 </p>
               </div>
               <%= button_to mark_as_done_booking_path(booking), method: :patch,
-                            class: "btn btn-sm btn-outline-primary rounded-pill position-relative z-2" do %>
-                <i class="fa-solid fa-check"></i> Marquer retiré
+                            class: "btn btn-sm btn-outline-primary rounded-circle btn-icon position-relative z-2",
+                            aria: { label: "Marquer comme retiré" },
+                            form_class: "flex-shrink-0" do %>
+                <i class="fa-solid fa-check"></i>
               <% end %>
             </div>
           <% end %>

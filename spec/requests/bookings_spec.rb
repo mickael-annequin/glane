@@ -344,7 +344,7 @@ RSpec.describe "Bookings", type: :request do
 
       it "shows the button under the booking on my posts page" do
         get my_posts_posts_path
-        expect(response.body).to include("Marquer retiré")
+        expect(response.body).to include("Marquer comme retiré")
       end
 
       it "marks the booking as collected" do
@@ -379,7 +379,7 @@ RSpec.describe "Bookings", type: :request do
 
       it "shows the button under the collected booking on my posts page" do
         get my_posts_posts_path
-        expect(response.body).to include("Annul. retrait")
+        assert_select "button.btn-icon[aria-label='Annuler le retrait']"
       end
 
       it "marks the booking as not collected" do
@@ -399,7 +399,7 @@ RSpec.describe "Bookings", type: :request do
         patch mark_as_not_done_booking_path(booking)
         expect(apples.reload.finished?).to be(false)
         get my_posts_posts_path
-        expect(response.body).to include("Marquer retiré", "Aucun don terminé")
+        expect(response.body).to include("Marquer comme retiré", "Aucun don terminé")
       end
     end
 

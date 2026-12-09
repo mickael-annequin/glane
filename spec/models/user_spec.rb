@@ -42,6 +42,18 @@ RSpec.describe User, type: :model do
     expect(build_user(opening: nil)).to be_valid
   end
 
+  it "is valid without a logo" do
+    user = build_user
+    expect(user.logo).not_to be_attached
+    expect(user).to be_valid
+  end
+
+  it "can have a logo attached" do
+    user = build_user
+    user.logo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+    expect(user.tap(&:save!).logo).to be_attached
+  end
+
   describe "#initials" do
     it "returns the initials of the first two words of the structure name" do
       expect(build_user(name: "Le Brin de blé").initials).to eq("LB")

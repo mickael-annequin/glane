@@ -14,6 +14,9 @@ class User < ApplicationRecord
   has_many :posts
   has_many :bookings
 
+  # Optional logo, shown instead of the initials (stored on Cloudinary with Active Storage)
+  has_one_attached :logo
+
   has_many :messages, dependent: :destroy
   has_many :conversations_as_a, class_name: "Conversation", foreign_key: :user_a_id, dependent: :destroy
   has_many :conversations_as_b, class_name: "Conversation", foreign_key: :user_b_id, dependent: :destroy
@@ -29,6 +32,13 @@ class User < ApplicationRecord
   def initials
     source = name.presence || email.split("@").first
     source.split(/[\s._-]+/).first(2).map(&:first).join.upcase
+  end
+
+  def unread_messages?
+    Message.unread
+           .where(conversation: Conversation.involving(self))
+           .where.not(user: self)
+           .exists?
   end
 
   def opening_day_names
