@@ -6,6 +6,7 @@ class ConversationsController < ApplicationController
   def show
     @conversations = Conversation.involving(current_user)
     @conversation = @conversations.find(params[:id])
+    @conversation.messages.unread.where.not(user: current_user).update_all(read_at: Time.current)
     @message = Message.new
   end
 

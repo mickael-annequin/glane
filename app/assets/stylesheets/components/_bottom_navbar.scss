@@ -42,6 +42,22 @@
   }
 }
 
+.bottom-navbar-icon {
+  position: relative;
+  display: inline-block;
+}
+
+.bottom-navbar-badge {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e74c3c;
+  border: 2px solid white;
+}
+
 // Leave space so the bottom navbar never hides the page content
 body {
   padding-bottom: 56px;
