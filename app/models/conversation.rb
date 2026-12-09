@@ -10,6 +10,11 @@ class Conversation < ApplicationRecord
     return user_a
   end
 
+  # true when the other structure wrote a message that I haven't read yet
+  def unread_for?(user)
+    messages.unread.where.not(user: user).exists?
+  end
+
   def self.involving(user)
     where(user_a: user).or(where(user_b: user))
   end

@@ -15,6 +15,42 @@ RSpec.describe "Conversations", type: :request do
       get conversations_path
       expect(response.body).to include("Les Jardins")
     end
+
+    it "shows a red dot and a bold preview on a conversation with an unread message" do
+      conversation = Conversation.create!(user_a: user, user_b: donor)
+      conversation.messages.create!(user: donor, content: "Vos carottes sont prêtes")
+      get conversations_path
+      assert_select ".conversation-unread-badge", count: 1
+      assert_select "p.fw-semibold", text: "Vos carottes sont prêtes"
+    end
+
+    it "shows no red dot on a conversation already read" do
+      conversation = Conversation.create!(user_a: user, user_b: donor)
+      conversation.messages.create!(user: donor, content: "Vos carottes sont prêtes", read_at: Time.current)
+      get conversations_path
+      assert_select ".conversation-unread-badge", count: 0
+      assert_select "p.text-muted", text: "Vos carottes sont prêtes"
+    end
+
+    it "shows the red dot only on the conversation with the unread message" do
+      unread = Conversation.create!(user_a: user, user_b: donor)
+      unread.messages.create!(user: donor, content: "Nouveau !")
+      read = Conversation.create!(user_a: other, user_b: user)
+      read.messages.create!(user: other, content: "Déjà lu", read_at: Time.current)
+      get conversations_path
+      assert_select ".conversation-unread-badge", count: 1
+      assert_select ".card", text: /Les Jardins/ do
+        assert_select ".conversation-unread-badge"
+      end
+    end
+
+    it "removes the red dot once the conversation has been opened" do
+      conversation = Conversation.create!(user_a: user, user_b: donor)
+      conversation.messages.create!(user: donor, content: "Vos carottes sont prêtes")
+      get conversation_path(conversation)
+      get conversations_path
+      assert_select ".conversation-unread-badge", count: 0
+    end
   end
 
   describe "GET /conversations/:id" do

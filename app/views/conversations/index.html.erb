@@ -15,6 +15,8 @@
           <% @conversations.each do |conversation| %>
             <% other = conversation.other_user(current_user) %>
             <% last_message = conversation.messages.last %>
+            <%# The other structure wrote a message I haven't read: red dot + preview in bold %>
+            <% unread = conversation.unread_for?(current_user) %>
             <div class="card booking-card">
               <div class="card-body d-flex align-items-center gap-3">
                 <%= render "shared/avatar", user: other, size: 44, css_class: "conversation-avatar" %>
@@ -25,13 +27,18 @@
                       <span class="message-time flex-shrink-0"><%= last_message.created_at.strftime("%d/%m %H:%M") %></span>
                     <% end %>
                   </div>
-                  <p class="small text-muted mb-0 text-truncate">
-                    <% if last_message %>
-                      <%= "Vous : " if last_message.user == current_user %><%= last_message.content %>
-                    <% else %>
-                      Pas encore de message
+                  <div class="d-flex align-items-center gap-2">
+                    <p class="small mb-0 text-truncate flex-grow-1 <%= unread ? "fw-semibold text-body" : "text-muted" %>">
+                      <% if last_message %>
+                        <%= "Vous : " if last_message.user == current_user %><%= last_message.content %>
+                      <% else %>
+                        Pas encore de message
+                      <% end %>
+                    </p>
+                    <% if unread %>
+                      <span class="conversation-unread-badge"><span class="visually-hidden">Nouveau message</span></span>
                     <% end %>
-                  </p>
+                  </div>
                   <%= link_to "", conversation_path(conversation), class: "stretched-link", "aria-label": "Ouvrir la conversation avec #{other.name}" %>
                 </div>
               </div>
