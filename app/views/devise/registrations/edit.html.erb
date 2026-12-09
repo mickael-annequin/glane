@@ -44,6 +44,12 @@
                         input_html: { rows: 4, placeholder: "Ex : 9h - 12h / 14h - 18h" } %>
           </div>
 
+          <div class="mb-4">
+            <%= f.input :logo, as: :file, label: "Logo de la structure (facultatif)",
+                        hint: ("Un logo est déjà enregistré : choisissez une image pour le remplacer." if resource.logo.attached?),
+                        input_html: { accept: "image/*" } %>
+          </div>
+
 
             <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
               <p>En attente de confirmation pour: <%= resource.unconfirmed_email %></p>

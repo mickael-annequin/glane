@@ -323,6 +323,24 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).to include("fa-basket-shopping")
       end
 
+      it "displays the donor's initials when it has no logo" do
+        get post_path(carrots)
+        assert_select ".post-show-initials", text: "LJ"
+      end
+
+      context "when the donor has a logo" do
+        # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
+        before { Cloudinary.config.cloud_name = "glane-test" }
+        after { Cloudinary.config.cloud_name = nil }
+
+        it "displays the logo instead of the initials" do
+          donor.logo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get post_path(carrots)
+          assert_select "img.post-show-initials[src*='#{donor.logo.key}']"
+          assert_select "span.post-show-initials", count: 0
+        end
+      end
+
       context "when the post has a photo" do
         # No CLOUDINARY_URL in tests: cl_image_tag needs a cloud name to build the image URL
         before { Cloudinary.config.cloud_name = "glane-test" }
