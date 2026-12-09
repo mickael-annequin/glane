@@ -47,6 +47,12 @@
         </div>
       </div>
 
+      <%# ConversationsController#create opens the existing conversation with the donor, or creates it %>
+      <%= button_to conversations_path, params: { conversation: { user_b_id: donor.id } },
+                    class: "btn confirmation-secondary w-100", form_class: "mb-2" do %>
+        <i class="fa-regular fa-comment"></i> Message
+      <% end %>
+
       <%= link_to "Voir mes réservations", bookings_path,
           class: "btn confirmation-primary w-100 mb-2" %>
 

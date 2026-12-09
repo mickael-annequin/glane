@@ -400,6 +400,27 @@ RSpec.describe "Posts", type: :request do
         get post_path(carrots)
         expect(response.body).to include("badge bg-success\">Récupéré")
       end
+
+      it "shows a Message button to the structure of a booking waiting to be collected" do
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current)
+        get post_path(carrots)
+        assert_select "form[action='#{conversations_path}'] input[name='conversation[user_b_id]'][value='#{user.id}']"
+      end
+
+      it "shows a Message button to the structure of a collected booking" do
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current, done: true)
+        get post_path(carrots)
+        assert_select "form[action='#{conversations_path}'] input[name='conversation[user_b_id]'][value='#{user.id}']"
+      end
+
+      it "shows one Message button per structure that booked" do
+        other_user = User.create!(email: "other@example.com", password: "password", name: "L'Escale", address: "45 avenue Berthelot, Lyon", phone: "0400000002")
+        carrots.bookings.create!(user: user, quantity: 5, collect_date: Date.current)
+        carrots.bookings.create!(user: other_user, quantity: 3, collect_date: Date.current)
+        get post_path(carrots)
+        assert_select "form[action='#{conversations_path}']", count: 2
+        assert_select "input[name='conversation[user_b_id]'][value='#{other_user.id}']"
+      end
     end
   end
 

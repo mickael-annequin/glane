@@ -51,6 +51,13 @@ RSpec.describe "Bookings", type: :request do
       expect(response.body).to include("Votre réservation a bien été enregistrée.", "C'est réservé !", "5 kg réservés")
     end
 
+    it "shows a Message button to the donor on the confirmation page" do
+      create_booking
+      follow_redirect!
+      assert_select "form[action='#{conversations_path}'] input[name='conversation[user_b_id]'][value='#{donor.id}']"
+      assert_select "form[action='#{conversations_path}'] button.confirmation-secondary", text: /Message/
+    end
+
     it "ignores the user_id and done params" do
       create_booking(user_id: donor.id, done: true)
       expect(Booking.last).to have_attributes(user: user, done: false)
@@ -180,6 +187,26 @@ RSpec.describe "Bookings", type: :request do
           get booking_path(booking)
           assert_select ".booking-card-icon img[src*='#{apples.photo.key}']"
         end
+      end
+
+      it "shows a Message button that sends the donor to the conversations" do
+        get booking_path(booking)
+        assert_select "form[action='#{conversations_path}'] input[name='conversation[user_b_id]'][value='#{donor.id}']"
+        assert_select "form[action='#{conversations_path}'] button", text: /Message/
+      end
+
+      it "creates the conversation with the donor on the first click" do
+        expect { post conversations_path, params: { conversation: { user_b_id: donor.id } } }
+          .to change(Conversation, :count).by(1)
+        expect(response).to redirect_to(conversation_path(Conversation.last))
+      end
+
+      it "opens the same conversation on the second click" do
+        post conversations_path, params: { conversation: { user_b_id: donor.id } }
+        conversation = Conversation.last
+        expect { post conversations_path, params: { conversation: { user_b_id: donor.id } } }
+          .not_to change(Conversation, :count)
+        expect(response).to redirect_to(conversation_path(conversation))
       end
 
       it "shows the donor contact to collect the food" do

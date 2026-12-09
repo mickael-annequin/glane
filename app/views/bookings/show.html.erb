@@ -56,6 +56,11 @@
         <%= link_to "tel:#{donor.phone.delete(" ")}", class: "btn booking-show-btn flex-fill" do %>
           <i class="fa-solid fa-phone"></i> Appeler
         <% end %>
+        <%# ConversationsController#create opens the existing conversation with the donor, or creates it %>
+        <%= button_to conversations_path, params: { conversation: { user_b_id: donor.id } },
+                      class: "btn booking-show-btn w-100", form_class: "flex-fill" do %>
+          <i class="fa-regular fa-comment"></i> Message
+        <% end %>
         <%= link_to directions_url(donor.address), target: "_blank", rel: "noopener", class: "btn booking-show-btn flex-fill" do %>
           <i class="fa-solid fa-diamond-turn-right"></i> Itinéraire
         <% end %>
