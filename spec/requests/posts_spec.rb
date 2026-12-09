@@ -220,6 +220,12 @@ RSpec.describe "Posts", type: :request do
         expect(response.body).to include(ERB::Util.html_escape(other_user.name))
       end
 
+      it "shows a Message button to the structure of each booking" do
+        Booking.create!(user: other_user, post: apples, quantity: 1, collect_date: Date.current)
+        get my_posts_posts_path
+        assert_select "form[action='#{conversations_path}'] input[name='conversation[user_b_id]'][value='#{other_user.id}']"
+      end
+
       it "shows no line and no message under a post without booking" do
         get my_posts_posts_path
         assert_select ".booking-card hr", count: 0
