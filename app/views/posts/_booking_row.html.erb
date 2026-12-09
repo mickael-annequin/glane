@@ -18,12 +18,12 @@
     </p>
   </div>
   <%# position-relative z-2: on "Mes dons" the buttons stay clickable above the card's stretched-link %>
-  <%# 💬 ConversationsController#create opens the existing conversation with this structure, or creates it %>
+  <%# ✉ Message: ConversationsController#create opens the existing conversation with this structure, or creates it %>
   <%= button_to conversations_path, params: { conversation: { user_b_id: booking.user.id } },
                 class: "btn btn-sm btn-outline-primary rounded-circle btn-icon position-relative z-2",
                 aria: { label: "Message" },
                 form_class: "flex-shrink-0" do %>
-    <i class="fa-regular fa-comment"></i>
+    <i class="fa-regular fa-envelope"></i>
   <% end %>
   <% if booking.done? %>
     <%= button_to mark_as_not_done_booking_path(booking), method: :patch,
