@@ -230,7 +230,7 @@ RSpec.describe "Posts", type: :request do
         apples.update!(limit_date: Date.new(Date.current.year + 1, 12, 19))
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        assert_select ".booking-card .badge.post-show-quantity", text: "10 / 12 kg disponibles"
+        assert_select ".booking-card .badge.post-show-quantity", text: "10 / 12\u00A0kg disponibles"
         assert_select ".booking-card .badge.post-show-date", text: "Avant le 19 déc."
       end
 
@@ -295,7 +295,7 @@ RSpec.describe "Posts", type: :request do
         apples.bookings.create!(user: other_user, quantity: 6, collect_date: Date.current, done: true)
         apples.bookings.create!(user: other_user, quantity: 2, collect_date: Date.current)
         get my_posts_posts_path
-        expect(response.body).to include("Marquer comme retiré", "Don en cours", "4 / 12 kg disponibles")
+        expect(response.body).to include("Marquer comme retiré", "Don en cours", "4 / 12\u00A0kg disponibles")
       end
 
       it "shows a fully collected post as finished with who collected it" do
@@ -332,7 +332,7 @@ RSpec.describe "Posts", type: :request do
       it "displays the quantity that is left" do
         carrots.bookings.create!(user: user, quantity: 25, collect_date: Date.current)
         get post_path(carrots)
-        expect(response.body).to include("15 kg disponibles")
+        expect(response.body).to include("15\u00A0kg disponibles")
       end
 
       it "displays the limit date in French" do
