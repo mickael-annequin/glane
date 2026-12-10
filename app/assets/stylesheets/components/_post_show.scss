@@ -19,27 +19,29 @@
     background-color: rgba($sage, 0.15);
   }
 
-  // The whole photo, with its own proportions: it takes the height of the band
-  // and its width follows (portrait photos are narrow, landscape photos are wide)
+  // The photo fills the whole band, edge to edge (portrait or landscape)
   .post-show-photo {
-    width: auto;
+    width: 100%;
     height: 100%;
-    max-width: 100%;
-    object-fit: contain;
+    object-fit: cover;
     border-radius: 12px;
   }
 
-  // The button around the photo: it opens the big photo (magnifying glass cursor)
+  // The button around the photo: the whole band, it opens the big photo (magnifying glass cursor)
   .post-show-photo-button {
+    width: 100%;
     height: 100%;
-    max-width: 100%;
     cursor: zoom-in;
   }
 
-  // The photo in the modal: whole, and never taller than the screen
+  // The photo in the modal: whole, never stretched, and never taller than the screen.
+  // object-fit: contain keeps the proportions even if a browser stretches the box
   .post-show-photo-big {
+    width: auto;
+    height: auto;
     max-width: 100%;
     max-height: 75vh;
+    object-fit: contain;
     border-radius: 12px;
   }
 

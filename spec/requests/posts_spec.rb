@@ -391,6 +391,18 @@ RSpec.describe "Posts", type: :request do
           assert_select "button[data-bs-target='#photo-modal'] img[src*='#{carrots.photo.key}']"
           assert_select "#photo-modal img.post-show-photo-big[src*='#{carrots.photo.key}']"
         end
+
+        it "cuts the photo of the band to its shape, keeping the interesting part" do
+          carrots.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get post_path(carrots)
+          assert_select ".post-show-visual img.post-show-photo[src*='c_fill,g_auto,h_390,w_800']"
+        end
+
+        it "shows the whole photo in the modal, without cutting it" do
+          carrots.photo.attach(io: File.open(file_fixture("photo.png")), filename: "photo.png")
+          get post_path(carrots)
+          assert_select "#photo-modal img.post-show-photo-big[src*='c_limit,h_1200,w_1200']"
+        end
       end
 
       it "has no photo modal when the post has no photo" do
