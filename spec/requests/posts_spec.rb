@@ -173,6 +173,13 @@ RSpec.describe "Posts", type: :request do
           get posts_path(category: "🥖 Boulangerie")
           expect(response.body.index("Croissants")).to be < response.body.index("Baguettes")
         end
+
+        it "keeps the scroll position when a category is clicked" do
+          get posts_path
+          assert_select 'meta[name="turbo-refresh-method"][content="morph"]'
+          assert_select 'meta[name="turbo-refresh-scroll"][content="preserve"]'
+          assert_select '.category-carousel-btn[data-turbo-action="replace"]', count: Post::CATEGORIES.size + 1
+        end
       end
     end
   end
