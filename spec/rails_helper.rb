@@ -74,3 +74,11 @@ end
 # Never call Mapbox in tests: every address gets the same fake coordinates (Paris)
 Geocoder.configure(lookup: :test, ip_lookup: :test)
 Geocoder::Lookup::Test.set_default_stub([{ "coordinates" => [48.8566, 2.3522] }])
+
+# No real network call in tests (the .env keys are loaded by dotenv): Net::HTTP.start raises.
+# A test that needs an answer from an API stubs Net::HTTP.start itself (see spec/services/route_map_spec.rb).
+RSpec.configure do |config|
+  config.before do
+    allow(Net::HTTP).to receive(:start).and_raise("No real HTTP call in tests")
+  end
+end

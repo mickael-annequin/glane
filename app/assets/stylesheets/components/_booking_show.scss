@@ -10,6 +10,12 @@
     border-radius: 12px;
   }
 
+  // Route map: same outline and rounded corners as the card above
+  .booking-show-map {
+    border: 1px solid rgba($olive, 0.15);
+    border-radius: 12px;
+  }
+
   .booking-show-infos li {
     display: flex;
     gap: 10px;

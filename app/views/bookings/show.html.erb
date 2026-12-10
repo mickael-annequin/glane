@@ -12,14 +12,6 @@
         <h1 class="h6 fw-bold mb-0">Ma réservation</h1>
       </div>
 
-      <span class="booking-card-badge mb-3">
-        <% if @booking.done %>
-          <i class="fa-solid fa-check"></i> Retirée
-        <% else %>
-          <i class="fa-solid fa-basket-shopping"></i> Retrait prévu
-        <% end %>
-      </span>
-
       <div class="card booking-show-card mb-3">
         <div class="card-body text-break">
           <%= link_to post_path(post), class: "d-flex align-items-center gap-3 text-reset text-decoration-none" do %>
@@ -36,6 +28,9 @@
             <li>
               <i class="fa-regular fa-calendar fa-fw"></i>
               <%= l(@booking.collect_date, format: :long_with_day, locale: :fr).capitalize %>
+              <% if @booking.done %>
+                <span class="text-success fw-semibold ms-1"><i class="fa-solid fa-check"></i> Retirée</span>
+              <% end %>
             </li>
             <% if donor.opening.present? %>
               <li><i class="fa-regular fa-clock fa-fw"></i> <%= donor.opening %></li>
@@ -65,6 +60,14 @@
           <i class="fa-solid fa-diamond-turn-right"></i> Itinéraire
         <% end %>
       </div>
+
+      <%# Route to the donor (RouteMap), under the buttons: a simple image, nothing at all when there is no map %>
+      <% if @route_map_url %>
+        <%= link_to directions_url(donor.address), target: "_blank", rel: "noopener", class: "d-block mb-3" do %>
+          <%= image_tag @route_map_url, alt: "Itinéraire vers #{donor.name}", loading: "lazy",
+                                        width: 600, height: 300, class: "w-100 h-auto booking-show-map" %>
+        <% end %>
+      <% end %>
 
       <% unless @booking.done %>
         <%= link_to "Modifier la réservation", edit_booking_path(@booking), class: "btn booking-show-btn w-100 mb-3" %>
