@@ -19,8 +19,9 @@
             <%# A click on the photo opens it bigger, in the Bootstrap modal at the end of the page %>
             <button type="button" class="post-show-photo-button btn p-0 border-0"
                     data-bs-toggle="modal" data-bs-target="#photo-modal" aria-label="Agrandir la photo">
-              <%# crop: :limit makes the photo smaller without cutting it: it keeps its own proportions %>
-              <%= cl_image_tag @post.photo.key, crop: :limit, height: 390,
+              <%# crop: :fill cuts the photo to the shape of the band (like the cards of the home page);
+                  gravity: :auto keeps the interesting part. The whole photo is in the modal %>
+              <%= cl_image_tag @post.photo.key, crop: :fill, gravity: :auto, width: 800, height: 390,
                                alt: @post.name, class: "post-show-photo" %>
             </button>
           <% else %>
