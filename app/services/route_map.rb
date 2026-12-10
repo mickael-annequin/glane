@@ -45,6 +45,9 @@ class RouteMap
     uri = URI("#{DIRECTIONS_URL}#{lon_lat(@from)};#{lon_lat(@to)}")
     uri.query = URI.encode_www_form(geometries: "polyline", overview: "simplified", access_token: server_token)
 
+    # Written in the log of "rails s": reloading the page must not show this line again (cache)
+    Rails.logger.info("RouteMap: calling the Mapbox Directions API")
+
     # Short timeouts: if Mapbox is slow, the page shows without the map
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 2, read_timeout: 2) do |http|
       http.get(uri.request_uri)
