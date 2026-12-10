@@ -14,6 +14,10 @@ class BookingsController < ApplicationController
   end
 
   def show
+    # Map of the route to the donor (nil: no map). Not needed once the booking is collected
+    return if @booking.done
+
+    @route_map_url = RouteMap.new(from: current_user, to: @booking.post.user).image_url
   end
 
   def confirmation

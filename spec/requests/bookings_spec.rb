@@ -224,6 +224,46 @@ RSpec.describe "Bookings", type: :request do
         expect(response.body).to include("Vers 11h")
       end
 
+      describe "route map" do
+        # RouteMap is tested on its own (spec/services/route_map_spec.rb): here we only fake its answer
+        def fake_route_map(url)
+          allow(RouteMap).to receive(:new).and_return(instance_double(RouteMap, image_url: url))
+        end
+
+        it "shows the map of the route, linked to the directions" do
+          fake_route_map("https://api.mapbox.com/fake-route.png")
+          get booking_path(booking)
+          # Same link as the "Itinéraire" button (Google Maps)
+          assert_select "a[href*='google.com/maps'] img[src='https://api.mapbox.com/fake-route.png'][alt=?]",
+                        "Itinéraire vers Les Jardins"
+        end
+
+        it "shows no image when there is no map (no coordinates, Mapbox down...)" do
+          fake_route_map(nil)
+          get booking_path(booking)
+          expect(response).to have_http_status(:ok)
+          assert_select "img.booking-show-map", count: 0
+        end
+
+        it "does not ask for a map once the booking is collected" do
+          booking.update!(done: true)
+          allow(RouteMap).to receive(:new)
+          get booking_path(booking)
+          expect(RouteMap).not_to have_received(:new)
+        end
+      end
+
+      it "no longer shows the Retrait prévu badge" do
+        get booking_path(booking)
+        expect(response.body).not_to include("Retrait prévu")
+      end
+
+      it "shows Retirée next to the date once the booking is collected" do
+        booking.update!(done: true)
+        get booking_path(booking)
+        assert_select ".booking-show-infos .text-success", text: /Retirée/
+      end
+
       it "does not show the booking of another user" do
         other_booking = Booking.create!(quantity: 2, collect_date: Date.current + 1, user: donor, post: apples)
         get booking_path(other_booking)
